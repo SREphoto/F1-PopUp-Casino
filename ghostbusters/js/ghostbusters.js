@@ -34,7 +34,7 @@ bank.onChange((v) => {
   };
   credRaf = requestAnimationFrame(step);
 });
-creditsNum.textContent = fmt(credits);
+creditsNum.textContent = fmt(bank.get());
 
 // ---------- Proton & Ecto-1 Synth Audio ----------
 let ctx = null;
@@ -99,14 +99,6 @@ function toast(msg, kind = '') {
   clearTimeout(toastT);
   toastT = setTimeout(() => (toastEl.className = 'toast'), 2800);
 }
-function modal(html, cls = '') {
-  const wrap = document.createElement('div');
-  wrap.className = 'modal-wrap';
-  wrap.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add('in'));
-  return { el: wrap.firstElementChild, close() { wrap.classList.remove('in'); setTimeout(() => wrap.remove(), 280); } };
-}
 
 // Ambient Ectoplasm Dust
 (function ectoBg() {
@@ -139,6 +131,42 @@ function modal(html, cls = '') {
 
 // ---------- Bespoke Ghostbusters 3D Assets ----------
 const asset = (file) => new URL(`../../assets/ghostbusters/${file}`, import.meta.url).href;
+// Set each flag to true once the corresponding MP4 loop is placed in assets/ghostbusters/ (see CLIPS.md).
+const STAGE_CLIPS = {
+  loop1: true,
+  loop2: true,
+  loop3: true,
+  loop4: true,
+  boss: true,
+  trap: true,
+  rooftop: true,
+  containment: true,
+};
+const COL_CLIPS = ['peter', 'ray', 'egon', 'winston'];
+const hasStageClip = (k) => Boolean(STAGE_CLIPS[k]);
+const hasColClip = (k) => COL_CLIPS.includes(k);
+const MEDIA = {
+  loopPoster: asset('stage-loop-1.webp'),
+  loops: [1, 2, 3, 4].filter((n) => hasStageClip(`loop${n}`)).map((n) => asset(`stage-loop-${n}.mp4`)),
+  bonus: {
+    boss: hasStageClip('boss') ? asset('stage-bonus-boss.mp4') : '',
+    trap: hasStageClip('trap') ? asset('stage-bonus-trap.mp4') : '',
+    rooftop: hasStageClip('rooftop') ? asset('stage-bonus-rooftop.mp4') : '',
+    containment: hasStageClip('containment') ? asset('stage-bonus-containment.mp4') : '',
+  },
+  posters: {
+    patrol: asset('stage-loop-1.webp'),
+    fire: asset('stage-loop-2.webp'),
+    mallow: asset('stage-bonus-boss.webp'),
+    boss: asset('stage-bonus-boss.webp'),
+    trap: asset('stage-bonus-trap.webp'),
+    portal: asset('stage-bonus-rooftop.webp'),
+    rooftop: asset('stage-bonus-rooftop.webp'),
+    containment: asset('stage-bonus-containment.webp'),
+  },
+  col: Object.fromEntries(COL_CLIPS.map((k) => [k, asset(`col-${k}.mp4`)])),
+  colPoster: Object.fromEntries(COL_CLIPS.map((k) => [k, asset(`col-${k}.webp`)])),
+};
 const ART = {
   emblem: asset('stage-wild.webp'),
   tubeFrame: asset('gb-tube-frame.webp'),
@@ -182,7 +210,9 @@ const ART = {
   stage: {
     firehouse:   asset('stage-firehouse.webp'),
     ecto1:       asset('stage-ecto1.webp'),
+    staypuft:    asset('stage-staypuft.webp'),
     slimer:      asset('stage-slimer.webp'),
+    trap:        asset('stage-trap.webp'),
     ghostTaxi:   asset('stage-ghost-taxi.webp'),
     ghostElectro:asset('stage-ghost-electro.webp'),
     ghostLib:    asset('stage-ghost-library.webp'),
@@ -309,10 +339,18 @@ root.innerHTML = `
         <div class="ecto-rail" aria-hidden="true"><div class="ecto-tube"></div><div class="ecto-tube"></div></div>
 
         <div class="screens-col">
-          <!-- UPPER MONITOR: LIVE ANIMATED NYC FIREHOUSE & STAY PUFT SHOWDOWN -->
-          <section class="upper-screen" aria-label="Animated NYC Firehouse and Stay Puft Top Screen">
+          <!-- UPPER MONITOR: NYC FIREHOUSE & STAY PUFT VIDEO DECK -->
+          <section class="upper-screen" aria-label="NYC Firehouse and Stay Puft Upper Video Monitor">
             <div class="upper-video">
-              <canvas id="topbox-canvas"></canvas>
+              <div class="uv-idle">
+                <img class="uv-still" src="${MEDIA.loopPoster}" alt="Hook and Ladder 8 Firehouse" draggable="false">
+                <canvas class="uv-hold" aria-hidden="true"></canvas>
+              </div>
+              <div class="uv-flare" aria-hidden="true"></div>
+              <div class="uv-vignette" aria-hidden="true"></div>
+              <button class="uv-play-pill" type="button" hidden aria-label="Play stage video">▶ PLAY STAGE</button>
+              <div class="uv-host" hidden aria-hidden="true"><img alt="" draggable="false"><span></span></div>
+              <div class="bonus-strip" hidden><span class="bs-kicker"></span><b class="bs-title"></b><span class="bs-stats"></span></div>
               <div class="upper-video-hud">
                 <div class="video-top">
                   <span class="video-pill" id="video-pill">NYC PATROL · P.K.E. ACTIVE</span>
@@ -322,7 +360,7 @@ root.innerHTML = `
                     <span class="jp-chip grand">GRAND <b id="jp-grand">10,000</b></span>
                   </div>
                 </div>
-                <div class="video-caption" id="video-caption">VENKMAN · STANTZ · SPENGLER · ZEDDEMORE EXPAND FULL-COLUMN &amp; STICK!</div>
+                <div class="video-caption" id="video-caption">VENKMAN, STANTZ, SPENGLER AND ZEDDEMORE EXPAND FULL-COLUMN &amp; STICK!</div>
               </div>
             </div>
 
@@ -346,6 +384,7 @@ root.innerHTML = `
                 <div class="reels">
                   ${Array.from({ length: COLS }, (_, i) => `<div class="reel" data-r="${i}"><div class="strip"></div></div>`).join('')}
                   <div class="expand-layer" aria-hidden="true"></div>
+                  <div class="hs-layer" hidden></div>
                   <svg class="lines-overlay" aria-hidden="true"></svg>
                   <canvas class="coin-canvas" aria-hidden="true"></canvas>
                   <div class="win-flash"><span></span></div>
@@ -359,10 +398,12 @@ root.innerHTML = `
             </div>
 
             <div class="screen-footer">
-              <div class="sf-pill"><span>CREDITS:</span> <b id="sf-credits">${fmt(credits)}</b></div>
+              <div class="sf-pill"><span>CREDITS:</span> <b id="sf-credits">${fmt(bank.get())}</b></div>
               <div class="sf-pill jackpot-pill" id="sf-mid-pill"><span id="sf-mid-lbl">JACKPOT:</span> <b id="sf-mid-val">10,000</b></div>
               <div class="sf-pill"><span>BET</span> <b id="sf-bet">100</b></div>
             </div>
+
+            <div class="bonus-layer" hidden></div>
           </section>
         </div>
 
@@ -454,218 +495,320 @@ const sfBetEl = $('#sf-bet');
 let lineTimer = 0;
 let lastEval = null;
 
-// ---------- 60fps LIVE ANIMATED NYC FIREHOUSE & STAY PUFT TOP SCREEN ----------
-const theater = (() => {
-  const cv = document.getElementById('topbox-canvas');
-  const g = cv.getContext('2d');
-  const imgs = {};
-  for (const [k, url] of Object.entries(ART.stage)) {
-    const im = new Image(); im.src = url; imgs[k] = im;
+const upperEl = $('.upper-video');
+const lowerEl = $('.lower-screen');
+const bonusLayer = $('.bonus-layer');
+const hsLayer = $('.hs-layer');
+
+// ---------- Persistent Upper-Monitor Video Deck (real MP4 loops + poster holds) ----------
+const stageVideo = (() => {
+  const still = upperEl.querySelector('.uv-still');
+  const hold = upperEl.querySelector('.uv-hold');
+  const pill = upperEl.querySelector('.uv-play-pill');
+  const flareEl = upperEl.querySelector('.uv-flare');
+  const hasLoops = MEDIA.loops.length > 0;
+  let v = null;
+  let idx = 0, passes = 0, needPasses = 1, lastT = 0, swaps = 0;
+  let bonusUrl = '', mode = 'patrol', bonusActive = false, playPending = false, swapping = false, live = false, lastError = '';
+
+  const posterFor = (key) => MEDIA.posters[key] || MEDIA.loopPoster;
+  const setStill = (url) => { if (still && url && still.src !== url) still.src = url; };
+
+  function flare(color = '#2dff7a') {
+    if (!flareEl) return;
+    flareEl.style.setProperty('--fc', color);
+    flareEl.classList.remove('go'); void flareEl.offsetWidth; flareEl.classList.add('go');
   }
-  let w = 860, h = 280;
-  const resize = () => {
-    const r = cv.getBoundingClientRect();
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    w = cv.width = Math.max(460, Math.round((r.width || 620) * dpr));
-    h = cv.height = Math.max(150, Math.round((r.height || 200) * dpr));
+
+  if (hasLoops) {
+    v = document.createElement('video');
+    v.className = 'uv-vid';
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+    for (const a of ['muted', 'playsinline', 'webkit-playsinline', 'autoplay', 'disablepictureinpicture']) v.setAttribute(a, '');
+    v.poster = MEDIA.loopPoster;
+    v.src = MEDIA.loops[0];
+    hold.after(v);
+
+    const markLive = () => {
+      pill.hidden = true;
+      if (!live) {
+        live = true;
+        upperEl.classList.add('video-live');
+        v.removeAttribute('poster');
+      }
+    };
+    const play = () => {
+      if (playPending) return;
+      playPending = true;
+      let p;
+      try { p = v.play(); } catch (e) { playPending = false; lastError = e?.name || 'Error'; return; }
+      if (p && p.then) {
+        p.then(() => { playPending = false; lastError = ''; markLive(); }, (e) => {
+          playPending = false; lastError = e?.name || 'Error';
+          if (v.paused) pill.hidden = false;
+        });
+      } else playPending = false;
+    };
+    const paintHold = () => {
+      if (!v.videoWidth || v.readyState < 2) return false;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const cw = Math.max(2, Math.round(upperEl.clientWidth * dpr));
+      const ch = Math.max(2, Math.round(upperEl.clientHeight * dpr));
+      if (hold.width !== cw || hold.height !== ch) { hold.width = cw; hold.height = ch; }
+      const s = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+      const dw = v.videoWidth * s, dh = v.videoHeight * s;
+      try { hold.getContext('2d').drawImage(v, (cw - dw) / 2, (ch - dh) / 2, dw, dh); } catch { return false; }
+      return true;
+    };
+    const swapTo = (url) => {
+      if (!url) return;
+      swapping = true;
+      if (paintHold()) hold.classList.add('on');
+      swaps++;
+      v.src = url;
+      play();
+    };
+    const releaseHold = () => {
+      if (!swapping) return;
+      const done = () => { swapping = false; hold.classList.remove('on'); };
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => setTimeout(done, 60));
+      setTimeout(done, 220);
+    };
+    const next = () => {
+      if (swapping) return;
+      if (bonusActive && bonusUrl) { swapTo(bonusUrl); return; }
+      idx = (idx + 1) % MEDIA.loops.length;
+      swapTo(MEDIA.loops[idx]);
+    };
+
+    v.addEventListener('loadedmetadata', () => {
+      passes = 0; lastT = 0;
+      if (bonusActive) { v.loop = true; return; }
+      needPasses = Math.max(1, Math.ceil(11 / (v.duration || 5)));
+      v.loop = needPasses > 1;
+    });
+    v.addEventListener('playing', () => { markLive(); releaseHold(); });
+    v.addEventListener('timeupdate', () => {
+      if (v.currentTime > 0.05) { markLive(); releaseHold(); }
+      if (!bonusActive && v.currentTime + 0.25 < lastT) {
+        passes++;
+        if (passes >= needPasses - 1) v.loop = false;
+      }
+      lastT = v.currentTime;
+    });
+    v.addEventListener('ended', next);
+    pill.addEventListener('click', (e) => { e.stopPropagation(); v.muted = true; play(); });
+    upperEl.addEventListener('click', () => { if (v.paused) { v.muted = true; play(); } });
+    setTimeout(() => { if (v.paused || v.currentTime < 0.05) pill.hidden = false; }, 1600);
+    play();
+
+    return {
+      setMode(nextMode, hudPill, caption, ms = 4800) {
+        mode = nextMode || 'patrol';
+        if (hudPill) videoPillEl.textContent = hudPill;
+        if (caption) videoCapEl.textContent = caption;
+        setStill(posterFor(mode));
+        if (mode !== 'patrol') flare(mode === 'portal' ? '#d946ef' : mode === 'fire' ? '#ff8c1a' : '#2dff7a');
+        if (!bonusActive && ms > 0 && mode !== 'patrol') {
+          const snap = mode;
+          setTimeout(() => { if (!bonusActive && mode === snap) { mode = 'patrol'; setStill(posterFor('patrol')); videoPillEl.textContent = 'NYC PATROL · P.K.E. ACTIVE'; } }, ms);
+        }
+      },
+      setBonus(on, key = 'boss') {
+        bonusActive = Boolean(on);
+        bonusUrl = MEDIA.bonus[key] || '';
+        setStill(posterFor(on ? key : 'patrol'));
+        if (on && bonusUrl) swapTo(bonusUrl);
+        else if (!on) { idx = (idx + 1) % MEDIA.loops.length; swapTo(MEDIA.loops[idx]); }
+      },
+      unlock() { if (v.ended && !swapping) next(); else if (v.paused && !playPending) play(); },
+      flare,
+      get video() { return v; },
+      get index() { return idx; },
+      get mode() { return mode; },
+      get swaps() { return swaps; },
+      get lastError() { return lastError; },
+    };
+  }
+
+  // Fallback high-resolution still stage until MP4 loops are copied into assets/ghostbusters/
+  return {
+    setMode(nextMode, hudPill, caption, ms = 4800) {
+      mode = nextMode || 'patrol';
+      if (hudPill) videoPillEl.textContent = hudPill;
+      if (caption) videoCapEl.textContent = caption;
+      setStill(posterFor(mode));
+      if (mode !== 'patrol') flare(mode === 'portal' ? '#d946ef' : mode === 'fire' ? '#ff8c1a' : '#2dff7a');
+      if (!bonusActive && ms > 0 && mode !== 'patrol') {
+        const snap = mode;
+        setTimeout(() => { if (!bonusActive && mode === snap) { mode = 'patrol'; setStill(posterFor('patrol')); videoPillEl.textContent = 'NYC PATROL · P.K.E. ACTIVE'; } }, ms);
+      }
+    },
+    setBonus(on, key = 'boss') {
+      bonusActive = Boolean(on);
+      setStill(posterFor(on ? key : 'patrol'));
+      if (on) flare(key === 'rooftop' ? '#d946ef' : key === 'trap' ? '#38e8ff' : '#ff8c1a');
+    },
+    unlock() {},
+    flare,
+    get video() { return null; },
+    get mode() { return mode; },
   };
-  resize(); addEventListener('resize', resize);
-
-  const sparks = Array.from({ length: 38 }, () => ({
-    x: Math.random(), y: Math.random(), vy: -(0.0008 + Math.random() * 0.002),
-    r: 1.3 + Math.random() * 2.2, p: Math.random() * Math.PI * 2,
-  }));
-
-  // Live animation states: 'patrol' | 'fire' | 'mallow' | 'portal'
-  let mode = 'patrol';
-  let modeStart = 0;
-  let modeUntil = 0;
-
-  function setMode(nextMode, pill, caption, ms = 4800) {
-    mode = nextMode;
-    modeStart = performance.now();
-    modeUntil = modeStart + ms;
-    if (pill) videoPillEl.textContent = pill;
-    if (caption) videoCapEl.textContent = caption;
-  }
-
-  function drawSprite(im, cx, bottomY, targetH, { tilt = 0, sx = 1, sy = 1, glow = '', alpha = 1 } = {}) {
-    if (!im?.complete || !im.naturalWidth) return;
-    const aspect = im.naturalWidth / im.naturalHeight;
-    const dh = targetH, dw = dh * aspect;
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(cx, bottomY);
-    g.rotate(tilt);
-    g.scale(sx, sy);
-    if (glow) { g.shadowColor = glow; g.shadowBlur = 16; }
-    g.drawImage(im, -dw / 2, -dh, dw, dh);
-    g.restore();
-  }
-
-  function drawProtonBeam(x0, y0, x1, y1, color, t) {
-    g.save();
-    g.globalCompositeOperation = 'screen';
-    const segs = 12;
-    for (let pass = 0; pass < 2; pass++) {
-      g.beginPath();
-      g.moveTo(x0, y0);
-      for (let i = 1; i < segs; i++) {
-        const k = i / segs;
-        const jx = x0 + (x1 - x0) * k;
-        const jy = y0 + (y1 - y0) * k + Math.sin(t * 0.032 + i * 1.9 + pass * 2) * (pass === 0 ? 11 : 6);
-        g.lineTo(jx, jy);
-      }
-      g.lineTo(x1, y1);
-      g.strokeStyle = pass === 0 ? color : '#ffffff';
-      g.lineWidth = pass === 0 ? 6 : 2.2;
-      g.shadowColor = color;
-      g.shadowBlur = 14;
-      g.stroke();
-    }
-    g.restore();
-  }
-
-  function drawNYCSkyline(t) {
-    const bg = g.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, mode === 'portal' ? '#1c0830' : '#081024');
-    bg.addColorStop(0.65, mode === 'mallow' ? '#241428' : '#111b36');
-    bg.addColorStop(1, '#060a14');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-
-    // Gozer magenta storm cloud glow in sky
-    const storm = g.createRadialGradient(w * 0.52, h * 0.14, 10, w * 0.52, h * 0.14, w * 0.44);
-    storm.addColorStop(0, mode === 'portal' ? 'rgba(217,70,239,.48)' : 'rgba(130,45,210,.22)');
-    storm.addColorStop(1, 'transparent');
-    g.fillStyle = storm; g.fillRect(0, 0, w, h);
-
-    // Flashing blue/red Ecto-1 police strobe sweeps across sky
-    const flashB = 0.14 + 0.12 * Math.max(0, Math.sin(t * 0.008));
-    const flashR = 0.14 + 0.12 * Math.max(0, Math.sin(t * 0.008 + Math.PI));
-    const sb = g.createRadialGradient(w * 0.15, h * 0.2, 4, w * 0.15, h * 0.2, w * 0.32);
-    sb.addColorStop(0, `rgba(56,232,255,${flashB.toFixed(2)})`); sb.addColorStop(1, 'transparent');
-    g.fillStyle = sb; g.fillRect(0, 0, w, h);
-    const sr = g.createRadialGradient(w * 0.85, h * 0.2, 4, w * 0.85, h * 0.2, w * 0.32);
-    sr.addColorStop(0, `rgba(255,40,70,${flashR.toFixed(2)})`); sr.addColorStop(1, 'transparent');
-    g.fillStyle = sr; g.fillRect(0, 0, w, h);
-
-    // NYC Manhattan distant silhouette buildings
-    g.fillStyle = '#090f20';
-    const bldgs = [
-      [0.02, 0.32, 0.06], [0.09, 0.46, 0.05], [0.16, 0.28, 0.07], [0.25, 0.52, 0.05],
-      [0.33, 0.38, 0.06], [0.43, 0.58, 0.05], [0.56, 0.48, 0.06], [0.66, 0.36, 0.06],
-      [0.74, 0.54, 0.05], [0.83, 0.42, 0.06], [0.91, 0.34, 0.07],
-    ];
-    for (const [bx, bh, bw] of bldgs) {
-      g.fillRect(bx * w, h * (0.86 - bh), bw * w, bh * h);
-    }
-
-    // Wet NYC midnight street floor
-    const floorY = h * 0.84;
-    g.fillStyle = '#0b101d';
-    g.fillRect(0, floorY, w, h - floorY);
-    g.strokeStyle = 'rgba(45, 255, 122, .45)';
-    g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(0, floorY); g.lineTo(w, floorY); g.stroke();
-  }
-
-  function frame(t) {
-    if (mode !== 'patrol' && t > modeUntil) {
-      mode = 'patrol';
-      videoPillEl.textContent = 'NYC PATROL · P.K.E. ACTIVE';
-      videoCapEl.textContent = 'VENKMAN · STANTZ · SPENGLER · ZEDDEMORE EXPAND FULL-COLUMN & STICK!';
-    }
-    g.clearRect(0, 0, w, h);
-    drawNYCSkyline(t);
-
-    const floorY = h * 0.94;
-    const isAction = state.spinning || mode === 'fire';
-    const isMallow = mode === 'mallow';
-
-    // 1. Hook & Ladder 8 Firehouse HQ on Left
-    drawSprite(imgs.firehouse, w * 0.11, floorY - h * 0.04, h * 0.72, { glow: '#38e8ff' });
-
-    // 2. Giant Stay Puft Stomping / Blasted / Exploding in Center-Right Background!
-    const spX = w * 0.73;
-    if (isMallow) {
-      // Play the dramatic 5-stage Stay Puft explosion sequence (Hit -> Toast -> Boom -> Shower -> Falling Hat)!
-      const elapsed = t - modeStart;
-      let spImg = imgs.spHat;
-      if (elapsed < 600) spImg = imgs.spHit;
-      else if (elapsed < 1250) spImg = imgs.spToast;
-      else if (elapsed < 1900) spImg = imgs.spBoom;
-      else if (elapsed < 2750) spImg = imgs.spShower;
-      else spImg = imgs.spHat;
-      drawSprite(spImg, spX, floorY, h * 0.9, { glow: '#ffae00' });
-    } else if (isAction) {
-      const shake = Math.sin(t * 0.045) * 4;
-      drawSprite(imgs.spHit, spX + shake, floorY, h * 0.86, { glow: '#ff8c1a' });
-    } else {
-      const stepFrame = Math.floor(t / 700) % 2 === 0 ? imgs.spWalk1 : imgs.spWalk2;
-      const stompBob = Math.abs(Math.sin(t * 0.0045)) * h * 0.03;
-      drawSprite(stepFrame, spX, floorY - stompBob, h * 0.84, { glow: '#9ecbff' });
-    }
-
-    // 3. Swooping Iconic Ghosts across the NYC skyline (Slimer, Taxi Ghost, Library Ghost, Electro-Ghost!)
-    const ghostIdx = Math.floor(t / 5500) % 4;
-    const ghostSprite = [imgs.slimer, imgs.ghostLib, imgs.ghostTaxi, imgs.ghostElectro][ghostIdx];
-    const ghostGlow = ['#2dff7a', '#818cf8', '#ff4fa8', '#ffe033'][ghostIdx];
-    const gx = w * (0.48 + Math.sin(t * 0.0018) * 0.14);
-    const gy = h * (0.56 + Math.cos(t * 0.0029) * 0.09);
-    drawSprite(ghostSprite, gx, gy, h * 0.44, { tilt: Math.sin(t * 0.003) * 0.1, glow: ghostGlow });
-
-    // 4. Open Ghost Trap Containment Beam active during spins/wins!
-    if (isAction) {
-      drawSprite(imgs.trapBeam, w * 0.56, floorY, h * 0.72, { glow: '#ffe866' });
-    }
-
-    // 5. ALL 4 GHOSTBUSTERS — Live State Swap (IDLE -> FIRING -> MARSHMALLOW-COVERED!!)
-    const bState = isMallow ? 'Mallow' : isAction ? 'Fire' : 'Idle';
-    const squad = [
-      { key: 'peter',   x: w * 0.24, beam: '#ff8c1a' },
-      { key: 'ray',     x: w * 0.34, beam: '#38e8ff' },
-      { key: 'egon',    x: w * 0.44, beam: '#c96bff' },
-      { key: 'winston', x: w * 0.89, beam: '#2dff7a', flip: true },
-    ];
-    for (const b of squad) {
-      const im = imgs[b.key + bState] || imgs[b.key + 'Idle'];
-      const bob = Math.sin(t * 0.005 + b.x) * h * 0.015;
-      drawSprite(im, b.x, floorY + bob, h * 0.66, {
-        sx: b.flip ? -1 : 1,
-        glow: isAction ? b.beam : '',
-      });
-      if (isAction) {
-        // Fire crackling animated proton streams right at Stay Puft / Ghost!
-        const startX = b.x + (b.flip ? -w * 0.04 : w * 0.05);
-        const startY = floorY - h * 0.34;
-        drawProtonBeam(startX, startY, spX - w * 0.02, h * 0.44, b.beam, t);
-      }
-    }
-
-    // 6. Ecto-1 Racing Past in the Foreground every 10s!
-    const ectoCycle = (t / 10000) % 1;
-    if (ectoCycle < 0.52 && !isMallow) {
-      const k = ectoCycle / 0.52;
-      const ex = w * 1.15 - k * (w * 1.32);
-      const bounce = Math.abs(Math.sin(t * 0.025)) * 2.5;
-      drawSprite(imgs.ecto1, ex, floorY + h * 0.02 - bounce, h * 0.42, { glow: '#38e8ff' });
-    }
-
-    // Rising glowing ectoplasm/proton sparks
-    for (const s of sparks) {
-      s.y += s.vy * (isAction ? 2.1 : 1);
-      if (s.y < -0.05) { s.y = 1.05; s.x = Math.random(); }
-      const x = (s.x + Math.sin(t * 0.0014 + s.p) * 0.015) * w;
-      const y = s.y * h;
-      g.fillStyle = isMallow ? 'rgba(255,250,240,.85)' : isAction ? 'rgba(255,212,90,.82)' : 'rgba(45,255,122,.72)';
-      g.beginPath(); g.arc(x, y, s.r, 0, Math.PI * 2); g.fill();
-    }
-
-    if (!document.hidden) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  return { setMode };
 })();
+const theater = stageVideo;
+
+// ---------- In-Cabinet Upper Host, Bonus Strip, Spin Waiter & Result Card ----------
+const BONUS_HOST = {
+  'boss-mode': { img: ART.sym.staypuft, name: 'STAY PUFT BOSS' },
+  'trap-mode': { img: ART.sym.trap, name: 'GHOST TRAP LINK' },
+  'free-mode': { img: ART.sym.gozer, name: 'GOZER ROOFTOP' },
+  'surge-mode': { img: ART.sym.slimer, name: 'SLIMER OVERDRIVE' },
+};
+function bonusStrip(on, { kicker = '', title = '', stats = '' } = {}) {
+  const s = upperEl.querySelector('.bonus-strip');
+  if (!on) { s.hidden = true; return; }
+  s.hidden = false;
+  s.querySelector('.bs-kicker').textContent = kicker;
+  s.querySelector('.bs-title').textContent = title;
+  s.querySelector('.bs-stats').textContent = stats;
+}
+function setStripStats(stats) { upperEl.querySelector('.bs-stats').textContent = stats; }
+function showHost(cls) {
+  const h = upperEl.querySelector('.uv-host');
+  const host = cls && BONUS_HOST[cls];
+  if (!host) { h.hidden = true; h.classList.remove('in'); return; }
+  h.querySelector('img').src = host.img;
+  h.querySelector('span').textContent = host.name;
+  h.hidden = false;
+  h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
+}
+function enterBonus(cls, strip, mediaKey) {
+  state.inBonus = true;
+  document.body.classList.add('bonus-mode', cls);
+  stageVideo.setBonus(true, mediaKey);
+  bonusStrip(true, strip);
+  showHost(cls);
+}
+function exitBonus(cls) {
+  state.inBonus = false;
+  document.body.classList.remove('bonus-mode', cls);
+  bonusStrip(false);
+  showHost(null);
+  stageVideo.setBonus(false);
+}
+
+let spinWaiter = null;
+function waitForSpin({ label = 'RESPIN', autoMs = 0 } = {}) {
+  return new Promise((resolve) => {
+    let t = 0;
+    const done = () => {
+      clearTimeout(t);
+      spinWaiter = null;
+      spinBtn.textContent = 'BUST!';
+      spinBtn.disabled = true;
+      resolve();
+    };
+    spinWaiter = done;
+    spinBtn.textContent = label;
+    spinBtn.disabled = false;
+    const ms = state.bonusTest ? Math.min(autoMs || 700, 700) : autoMs;
+    if (ms) t = setTimeout(done, ms);
+  });
+}
+function pressSpin() {
+  stageVideo.unlock();
+  if (spinWaiter) { sfx('click'); spinWaiter(); return; }
+  spin();
+}
+
+function resultCard({ kicker, title, value = '', sub = '', art = '', tap = 'Tap anywhere in cabinet to continue', theme = 'ecto', ms = 2600 }) {
+  return new Promise((resolve) => {
+    bonusLayer.hidden = false;
+    bonusLayer.className = `bonus-layer theme-${theme}`;
+    bonusLayer.innerHTML = `<div class="bl-card">
+      <span class="bl-kicker">${kicker}</span>
+      <h3 class="bl-title">${title}</h3>
+      ${art ? `<img class="bl-art" src="${art}" alt="">` : ''}
+      ${value ? `<div class="bl-value">${value}</div>` : ''}
+      ${sub ? `<p class="bl-sub">${sub}</p>` : ''}
+      <span class="bl-tap">${tap}</span>
+    </div>`;
+    requestAnimationFrame(() => bonusLayer.classList.add('show'));
+    let t = 0;
+    const close = () => {
+      clearTimeout(t);
+      bonusLayer.removeEventListener('click', close);
+      bonusLayer.classList.remove('show');
+      setTimeout(() => {
+        bonusLayer.hidden = true;
+        bonusLayer.innerHTML = '';
+        bonusLayer.className = 'bonus-layer';
+        resolve();
+      }, 240);
+    };
+    t = setTimeout(close, state.bonusTest ? Math.min(ms, 1500) : ms);
+    setTimeout(() => bonusLayer.addEventListener('click', close), 220);
+  });
+}
+
+// ---------- Full-Column Character Video Pool ----------
+const colPool = (() => {
+  const pool = document.createElement('div');
+  pool.className = 'col-vid-pool';
+  pool.setAttribute('aria-hidden', 'true');
+  $('.reels').appendChild(pool);
+  const vids = {};
+  const makeVid = (k) => {
+    const v = document.createElement('video');
+    v.className = 'exp-vid';
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    for (const a of ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'loop']) v.setAttribute(a, '');
+    v.dataset.buster = k;
+    return v;
+  };
+  const ensureSrc = (v) => {
+    if (!v.dataset.url && MEDIA.col[v.dataset.buster]) {
+      v.dataset.url = MEDIA.col[v.dataset.buster];
+      v.preload = 'auto';
+      v.src = v.dataset.url;
+    }
+  };
+  for (const k of COL_CLIPS) { vids[k] = makeVid(k); pool.appendChild(vids[k]); }
+  const inUse = (v) => v.parentElement !== pool;
+  let blessed = false;
+  return {
+    primeForSpin(busters) {
+      const list = (blessed ? [...new Set(busters)] : COL_CLIPS).filter(hasColClip);
+      for (const k of list) {
+        const v = vids[k];
+        if (!v || inUse(v)) continue;
+        ensureSrc(v);
+        v.muted = true;
+        const p = v.play();
+        if (p && p.then) p.then(() => { if (!inUse(v) && !busters.includes(k)) v.pause(); }, () => {});
+      }
+      blessed = true;
+    },
+    take(k) {
+      if (!hasColClip(k)) return null;
+      const v = vids[k];
+      if (!v) return null;
+      if (inUse(v)) { const extra = makeVid(k); extra.dataset.extra = '1'; ensureSrc(extra); return extra; }
+      ensureSrc(v);
+      return v;
+    },
+    release(v) {
+      if (!v) return;
+      v.pause();
+      if (v.dataset.extra) { v.removeAttribute('src'); v.load(); v.remove(); return; }
+      pool.appendChild(v);
+    },
+    unlock() { root.querySelectorAll('.exp-col video').forEach((v) => { if (v.paused) v.play().catch(() => {}); }); },
+    get videos() { return vids; },
+  };
+})();
+function unlockMedia() { stageVideo.unlock(); colPool.unlock(); }
+addEventListener('click', unlockMedia, { capture: true, passive: true });
 
 // ---------- Drawer, Tubes, Reels & Payline Previews ----------
 function toggleDrawer(force) {
@@ -693,19 +836,47 @@ function paint() {
 
 function paintExpandedCols() {
   const layer = $('.expand-layer');
-  const items = [];
+  const want = {};
   for (let c = 0; c < COLS; c++) {
-    const info = state.lockedCols[c];
-    if (!info) continue;
+    if (state.lockedCols[c]) want[c] = state.lockedCols[c];
+  }
+  layer.querySelectorAll('.exp-col').forEach((el) => {
+    const info = want[el.dataset.col];
+    if (!info || info.buster !== el.dataset.buster) { colPool.release(el.querySelector('video')); el.remove(); }
+  });
+  for (const c of Object.keys(want)) {
+    const info = want[c];
     const meta = BUSTER_META[info.buster] || BUSTER_META.peter;
     const lockText = state.free > 0 ? 'LOCKED FREE SPINS' : `STICKS ${info.spinsLeft} SPIN${info.spinsLeft > 1 ? 'S' : ''}`;
-    items.push(`<div class="exp-col" style="--c:${c};--ec:${meta.color}">
-      <img src="${ART.tall[info.buster]}" alt="${meta.label}" draggable="false">
-      <div class="exp-badge-top">${meta.label}</div>
-      <div class="exp-badge-bot"><b>WILD ×${info.mult}</b><span>${lockText}</span></div>
-    </div>`);
+    let el = layer.querySelector(`.exp-col[data-col="${c}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = `exp-col exp-${info.buster}`;
+      el.dataset.col = c;
+      el.dataset.buster = info.buster;
+      el.style.setProperty('--c', c);
+      el.style.setProperty('--ec', meta.color);
+      el.innerHTML = `<img src="${MEDIA.colPoster[info.buster] || ART.tall[info.buster]}" alt="${meta.label}" draggable="false">
+        <div class="exp-frame"></div>
+        <div class="exp-badge-top">${meta.label}</div>
+        <div class="exp-badge-bot"><b>WILD ×${info.mult}</b><span>${lockText}</span></div>`;
+      const v = colPool.take(info.buster);
+      if (v) {
+        v.setAttribute('aria-label', `${meta.label} full-column wild`);
+        el.insertBefore(v, el.querySelector('.exp-frame'));
+        const markOn = () => { if (v.parentElement === el) el.classList.add('vid-on'); };
+        if (!v.paused && v.readyState >= 2) markOn();
+        v.addEventListener('playing', markOn, { once: true });
+        v.addEventListener('timeupdate', markOn, { once: true });
+        v.muted = true;
+        v.play().catch(() => {});
+      }
+      layer.appendChild(el);
+    } else {
+      const bot = el.querySelector('.exp-badge-bot span');
+      if (bot) bot.textContent = lockText;
+    }
   }
-  layer.innerHTML = items.join('');
 }
 
 function paintTubes() {
@@ -903,180 +1074,385 @@ function animateReel(col, targetCol, durationMs, delayMs) {
   });
 }
 
-// ---------- Bonus 1: STAY PUFT 7-FRAME BOSS BATTLE (Cross the Streams + Marshmallow Goo Finale!) ----------
+// ---------- Bonus 1: STAY PUFT ROOFTOP BATTLE (Interactive Weak-Spot + 4-Beam Proton Combat) ----------
 function runStayPuftBossBattle() {
   return new Promise((resolve) => {
     const tb = totalBet();
     const finalMult = rollBossMult();
-    const stages = [
-      { frame: ART.staypuftSeq[0], title: 'STAY PUFT APPROACHES MANHATTAN!', btn: 'FIRE PROTON STREAMS! (1/4)', pose: 'idle',   pct: '100%' },
-      { frame: ART.staypuftSeq[2], title: 'DIRECT PROTON HIT!',              btn: 'CROSS THE STREAMS! (2/4)',   pose: 'fire',   pct: '65%'  },
-      { frame: ART.staypuftSeq[3], title: 'STAY PUFT IS TOASTED & CRACKING!',btn: 'FULL POWER BLAST! (3/4)',    pose: 'fire',   pct: '25%'  },
-      { frame: ART.staypuftSeq[4], title: 'CRITICAL MARSHMALLOW DETONATION!',btn: 'FINISH HIM! (4/4)',          pose: 'fire',   pct: '0%'   },
-      { frame: ART.staypuftSeq[5], title: 'BOOM!! MARSHMALLOW SHOWER OVER NYC!', btn: 'COLLECT MARSHMALLOW PAYOUT', pose: 'mallow', pct: 'ROASTED!' },
+    const totalPrize = tb * finalMult;
+    const targets = [
+      { id: 'hat', label: 'SAILOR HAT', x: 50, y: 18 },
+      { id: 'core', label: 'CHEST CORE', x: 49, y: 49 },
+      { id: 'arm', label: 'MARSH ARM', x: 65, y: 60 },
     ];
-    let stepIdx = 0;
+    const squads = [
+      { k: 'peter', bx: 0.14, color: '#ff8c1a' },
+      { k: 'ray', bx: 0.36, color: '#38e8ff' },
+      { k: 'egon', bx: 0.64, color: '#c96bff' },
+      { k: 'winston', bx: 0.86, color: '#2dff7a' },
+    ];
+    const hpCurve = [100, 72, 42, 16, 0];
+    const frames = [ART.staypuftSeq[0], ART.staypuftSeq[2], ART.staypuftSeq[3], ART.staypuftSeq[4], ART.staypuftSeq[5]];
+    const callouts = [
+      'AIM AT THE GREEN WEAK SPOT OR HIT FIRE!',
+      'DIRECT PROTON HIT! STAY PUFT IS SMOKING!',
+      'OVERCHARGED! MARSHMALLOW CRUST IS CRACKING!',
+      'CRITICAL HIT! CROSS THE STREAMS TO FINISH HIM!',
+      'BOOM! MARSHMALLOW RAIN ACROSS MANHATTAN!',
+    ];
 
-    const m = modal(`
-      <p class="kicker">3+ Plasma Orbs · Interactive Rooftop Showdown</p>
-      <h2>STAY PUFT BOSS BATTLE</h2>
-      <div class="boss-hud">
-        <div class="boss-stat"><span>STAY PUFT HP</span><b id="boss-hp">100%</b></div>
-        <div class="boss-stat"><span>STAGE</span><b id="boss-stage">1 / 4</b></div>
-        <div class="boss-stat"><span>PRIZE METER</span><b id="boss-prize">${fmt(tb * 2)}</b></div>
-      </div>
-      <div class="boss-arena">
-        <div class="boss-frame-wrap" id="boss-wrap">
-          <img class="boss-frame-img" id="boss-img" src="${stages[0].frame}" alt="Stay Puft">
+    let wave = 0;
+    let weakIdx = 1;
+    let busy = false;
+    let beamUntil = 0;
+    let aimPos = { x: 0.5, y: 0.48 };
+    let needlePos = 50;
+    let combo = 1.0;
+    let done = false;
+    const pops = [];
+    const globs = [];
+
+    enterBonus('boss-mode', {
+      kicker: 'BONUS 1 · 3+ PLASMA ORBS',
+      title: 'STAY PUFT ROOFTOP BATTLE',
+      stats: `WAVE 1 / 4 · HP 100% · POT ${fmt(Math.round(totalPrize * 0.15))}`,
+    }, 'boss');
+    stageVideo.setMode('fire', 'STAY PUFT BATTLE!', 'ALL 4 GHOSTBUSTERS ON THE ROOFTOP — FIRE ON WEAK SPOTS!', 25000);
+    sfx('proton');
+
+    bonusLayer.hidden = false;
+    bonusLayer.className = 'bonus-layer bl-boss show';
+    bonusLayer.innerHTML = `
+      <div class="boss-stage-shell">
+        <div class="boss-hud">
+          <div class="boss-stat">
+            <div class="boss-stat-top"><span>STAY PUFT HP</span><b id="boss-hp">100%</b></div>
+            <div class="boss-hp-track"><div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="boss-stat">
+            <div class="boss-stat-top"><span>WAVE</span><b id="boss-wave">1 / 4</b></div>
+            <span id="boss-combo">COMBO ×1.0</span>
+          </div>
+          <div class="boss-stat">
+            <div class="boss-stat-top"><span>PRIZE</span><b id="boss-prize">${fmt(Math.round(totalPrize * 0.15))}</b></div>
+            <span>TARGET SPOT BONUS</span>
+          </div>
         </div>
-        <div class="boss-squad" id="boss-squad"></div>
-      </div>
-      <p id="boss-msg">${stages[0].title}</p>
-      <button class="btn crimson" id="boss-btn" type="button">${stages[0].btn}</button>
-    `);
 
-    const imgEl = m.el.querySelector('#boss-img');
-    const wrapEl = m.el.querySelector('#boss-wrap');
-    const squadEl = m.el.querySelector('#boss-squad');
-    const hpEl = m.el.querySelector('#boss-hp');
-    const stEl = m.el.querySelector('#boss-stage');
-    const prEl = m.el.querySelector('#boss-prize');
-    const msgB = m.el.querySelector('#boss-msg');
-    const btn = m.el.querySelector('#boss-btn');
+        <div class="boss-viewport" id="boss-vp">
+          <img class="boss-bg-img" id="boss-img" src="${frames[0]}" alt="Stay Puft Rooftop">
+          <canvas class="boss-fx" id="boss-fx"></canvas>
+          <div class="boss-targets" id="boss-targets">
+            ${targets.map((tg, i) => `
+              <button class="boss-reticle ${i === weakIdx ? 'weak' : ''}" type="button" data-target="${i}" style="left:${tg.x}%;top:${tg.y}%">
+                <b>${tg.label}</b>
+                <span>${i === weakIdx ? 'WEAK ×2' : 'AIM'}</span>
+              </button>`).join('')}
+          </div>
+          <div class="boss-callout" id="boss-msg">${callouts[0]}</div>
+        </div>
+
+        <div class="boss-charge-row">
+          <div class="boss-meter-box">
+            <div class="boss-meter-zone"></div>
+            <div class="boss-meter-needle" id="boss-needle"></div>
+            <div class="boss-meter-lbl">PROTON OVERCHARGE SWEET SPOT</div>
+          </div>
+          <button class="boss-fire-btn" id="boss-fire" type="button">FIRE STREAMS!</button>
+        </div>
+
+        <div class="boss-squad" id="boss-squad"></div>
+      </div>`;
+
+    const hpEl = bonusLayer.querySelector('#boss-hp');
+    const hpFill = bonusLayer.querySelector('#boss-hp-fill');
+    const waveEl = bonusLayer.querySelector('#boss-wave');
+    const comboEl = bonusLayer.querySelector('#boss-combo');
+    const prizeEl = bonusLayer.querySelector('#boss-prize');
+    const vpEl = bonusLayer.querySelector('#boss-vp');
+    const imgEl = bonusLayer.querySelector('#boss-img');
+    const fxCv = bonusLayer.querySelector('#boss-fx');
+    const needleEl = bonusLayer.querySelector('#boss-needle');
+    const fireBtn = bonusLayer.querySelector('#boss-fire');
+    const msgB = bonusLayer.querySelector('#boss-msg');
+    const squadEl = bonusLayer.querySelector('#boss-squad');
+    const reticleEls = [...bonusLayer.querySelectorAll('.boss-reticle')];
 
     const renderSquad = (pose) => {
-      squadEl.innerHTML = ['peter', 'ray', 'egon', 'winston'].map((k) => `
-        <div class="boss-buster">
-          <img src="${ART.busters[k][pose]}" alt="${k}">
-          <span>${BUSTER_META[k].label}</span>
+      squadEl.innerHTML = squads.map((s) => `
+        <div class="boss-buster" style="--bc:${s.color}">
+          <img src="${ART.busters[s.k][pose]}" alt="${s.k}" draggable="false">
+          <span>${BUSTER_META[s.k].label}</span>
         </div>`).join('');
     };
     renderSquad('idle');
 
-    // Subtle Stay Puft walk toggle on stage 0
-    const walkTimer = setInterval(() => {
-      if (stepIdx === 0) {
-        imgEl.src = imgEl.src.includes('sp-walk1') ? ART.staypuftSeq[1] : ART.staypuftSeq[0];
-      }
-    }, 550);
+    const syncTargets = () => {
+      reticleEls.forEach((btn, i) => {
+        const isWeak = i === weakIdx;
+        btn.classList.toggle('weak', isWeak);
+        btn.querySelector('span').textContent = isWeak ? 'WEAK ×2' : 'AIM';
+        btn.disabled = busy || wave >= 4;
+      });
+    };
 
-    btn.addEventListener('click', async () => {
-      if (stepIdx < 4) {
-        stepIdx++;
-        const st = stages[stepIdx];
-        wrapEl.classList.remove('shake'); void wrapEl.offsetWidth; wrapEl.classList.add('shake');
-        imgEl.src = st.frame;
-        hpEl.textContent = st.pct;
-        stEl.textContent = stepIdx < 4 ? `${stepIdx + 1} / 4` : 'BUSTED!';
-        const partial = stepIdx < 4 ? Math.round(tb * (finalMult * (stepIdx / 4))) : tb * finalMult;
-        prEl.textContent = fmt(partial);
-        msgB.textContent = st.title;
-        renderSquad(st.pose);
-        if (stepIdx < 4) { sfx('proton'); btn.textContent = st.btn; }
-        else {
-          clearInterval(walkTimer);
-          sfx('boom');
-          theater.setMode('mallow', 'STAY PUFT ROASTED!', 'ALL 4 GHOSTBUSTERS DRENCHED IN TOASTED MARSHMALLOW GOO!', 7500);
-          btn.disabled = true;
-          await sleep(1100);
-          // Transition to the final falling sailor hat over NYC frame!
-          imgEl.src = ART.staypuftSeq[6];
-          msgB.textContent = `STAY PUFT DEFEATED! ×${finalMult} TOTAL BET (+${fmt(tb * finalMult)} CREDITS)!`;
-          btn.className = 'btn ecto';
-          btn.textContent = `COLLECT +${fmt(tb * finalMult)} CREDITS`;
-          btn.disabled = false;
-        }
-      } else {
-        clearInterval(walkTimer);
-        m.close();
-        resolve(tb * finalMult);
+    const spawnPops = (xNorm, yNorm, label, color) => {
+      pops.push({ x: xNorm, y: yNorm, vy: -0.0014, label, color, t0: performance.now() });
+    };
+    const spawnMallowGlobs = (n = 44) => {
+      for (let i = 0; i < n; i++) {
+        globs.push({
+          x: 0.25 + Math.random() * 0.5,
+          y: 0.2 + Math.random() * 0.4,
+          vx: (Math.random() - 0.5) * 0.012,
+          vy: -(0.003 + Math.random() * 0.009),
+          r: 4 + Math.random() * 9,
+        });
       }
+    };
+
+    let rafId = 0;
+    const fxTick = (now) => {
+      if (done) return;
+      if (wave === 0 && !busy) {
+        imgEl.src = Math.floor(now / 520) % 2 === 0 ? ART.staypuftSeq[0] : ART.staypuftSeq[1];
+      }
+      needlePos = 50 + Math.sin(now * 0.0046) * 44;
+      if (needleEl) needleEl.style.left = `${needlePos.toFixed(1)}%`;
+
+      const w = fxCv.clientWidth || 440, h = fxCv.clientHeight || 200;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      if (fxCv.width !== Math.round(w * dpr) || fxCv.height !== Math.round(h * dpr)) {
+        fxCv.width = Math.round(w * dpr); fxCv.height = Math.round(h * dpr);
+      }
+      const g = fxCv.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+
+      if (now < beamUntil) {
+        const tx = aimPos.x * w, ty = aimPos.y * h;
+        g.save();
+        g.globalCompositeOperation = 'screen';
+        for (const s of squads) {
+          const sx = s.bx * w, sy = h * 0.96;
+          for (let pass = 0; pass < 2; pass++) {
+            g.beginPath();
+            g.moveTo(sx, sy);
+            for (let k = 1; k < 10; k++) {
+              const p = k / 10;
+              const jx = sx + (tx - sx) * p + Math.sin(now * 0.045 + k * 2.1 + s.bx * 9) * (pass ? 5 : 11);
+              const jy = sy + (ty - sy) * p + Math.cos(now * 0.038 + k * 1.7 + pass) * (pass ? 4 : 9);
+              g.lineTo(jx, jy);
+            }
+            g.lineTo(tx, ty);
+            g.strokeStyle = pass ? '#ffffff' : s.color;
+            g.lineWidth = pass ? 2.2 : 6.5;
+            g.shadowColor = s.color;
+            g.shadowBlur = 14;
+            g.stroke();
+          }
+        }
+        const flashR = 18 + Math.sin(now * 0.06) * 8;
+        const rg = g.createRadialGradient(tx, ty, 2, tx, ty, flashR * 2);
+        rg.addColorStop(0, '#ffffff');
+        rg.addColorStop(0.45, 'rgba(255, 196, 60, .85)');
+        rg.addColorStop(1, 'rgba(255, 80, 20, 0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(tx, ty, flashR * 2, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+
+      for (let i = globs.length - 1; i >= 0; i--) {
+        const b = globs[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.00035;
+        g.fillStyle = 'rgba(255, 250, 244, .92)';
+        g.beginPath(); g.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2); g.fill();
+        if (b.y > 1.15) globs.splice(i, 1);
+      }
+
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i];
+        const age = (now - p.t0) / 1000;
+        if (age > 1.15) { pops.splice(i, 1); continue; }
+        p.y += p.vy;
+        g.save();
+        g.globalAlpha = Math.max(0, 1 - age / 1.15);
+        g.font = '700 18px "Black Ops One", Oswald, sans-serif';
+        g.textAlign = 'center';
+        g.lineWidth = 4;
+        g.strokeStyle = '#050914';
+        g.strokeText(p.label, p.x * w, p.y * h);
+        g.fillStyle = p.color;
+        g.fillText(p.label, p.x * w, p.y * h);
+        g.restore();
+      }
+
+      rafId = requestAnimationFrame(fxTick);
+    };
+    rafId = requestAnimationFrame(fxTick);
+
+    async function fireShot(targetIndex = weakIdx) {
+      if (busy || wave >= 4 || done) return;
+      busy = true;
+      fireBtn.disabled = true;
+      syncTargets();
+
+      const tg = targets[targetIndex] || targets[weakIdx];
+      const hitWeak = targetIndex === weakIdx;
+      const inSweet = Math.abs(needlePos - 50) <= 14;
+      aimPos = { x: tg.x / 100, y: tg.y / 100 };
+
+      wave++;
+      combo = Math.min(2.5, +(combo + (hitWeak ? 0.3 : 0.1) + (inSweet ? 0.2 : 0)).toFixed(1));
+      renderSquad('fire');
+      beamUntil = performance.now() + 720;
+      vpEl.classList.add('hit');
+      bonusLayer.classList.remove('shake'); void bonusLayer.offsetWidth; bonusLayer.classList.add('shake');
+      sfx(wave === 4 ? 'boom' : 'proton');
+
+      const hp = hpCurve[wave];
+      const shownPrize = wave < 4 ? Math.round(totalPrize * (0.2 + 0.2 * wave)) : totalPrize;
+      const dmgLabel = inSweet && hitWeak ? `OVERCHARGE! +${fmt(Math.round(totalPrize * 0.28))}` : hitWeak ? 'WEAK SPOT CRIT!' : 'DIRECT PROTON HIT!';
+      spawnPops(aimPos.x, aimPos.y - 0.08, dmgLabel, inSweet ? '#2dff7a' : '#ffe88a');
+
+      imgEl.src = frames[wave];
+      hpEl.textContent = `${hp}%`;
+      hpFill.style.width = `${hp}%`;
+      waveEl.textContent = wave < 4 ? `${wave + 1} / 4` : 'BUSTED!';
+      comboEl.textContent = `COMBO ×${combo.toFixed(1)}`;
+      prizeEl.textContent = fmt(shownPrize);
+      msgB.textContent = callouts[wave];
+      setStripStats(`WAVE ${Math.min(4, wave)} / 4 · HP ${hp}% · POT ${fmt(shownPrize)}`);
+
+      await sleep(wave === 4 ? 850 : 680);
+      vpEl.classList.remove('hit');
+
+      if (wave < 4) {
+        weakIdx = (weakIdx + 1 + Math.floor(Math.random() * 2)) % targets.length;
+        busy = false;
+        fireBtn.disabled = false;
+        fireBtn.textContent = wave === 3 ? 'CROSS THE STREAMS!' : 'FIRE STREAMS!';
+        syncTargets();
+        if (state.bonusTest) setTimeout(() => fireShot(weakIdx), 360);
+      } else {
+        bonusLayer.querySelector('#boss-targets').hidden = true;
+        fireBtn.textContent = 'STAY PUFT ROASTED!';
+        renderSquad('mallow');
+        spawnMallowGlobs(56);
+        stageVideo.setMode('mallow', 'STAY PUFT ROASTED!', 'ALL 4 GHOSTBUSTERS DRENCHED IN TOASTED MARSHMALLOW GOO!', 7500);
+        imgEl.src = ART.staypuftSeq[5];
+        await sleep(900);
+        imgEl.src = ART.staypuftSeq[6];
+        msgB.textContent = `ROASTED! ×${finalMult} TOTAL BET (+${fmt(totalPrize)} CREDITS)`;
+        await sleep(900);
+        done = true;
+        cancelAnimationFrame(rafId);
+        bonusLayer.classList.remove('show');
+        await sleep(220);
+        bonusLayer.hidden = true;
+        bonusLayer.innerHTML = '';
+        bonusLayer.className = 'bonus-layer';
+        await resultCard({
+          kicker: 'Stay Puft Boss Defeated',
+          title: `×${finalMult} TOTAL BET`,
+          value: `+${fmt(totalPrize)}`,
+          sub: `Peak Combo ×${combo.toFixed(1)} over Manhattan`,
+          art: ART.staypuftSeq[6],
+          theme: 'boss',
+          ms: 2600,
+        });
+        exitBonus('boss-mode');
+        resolve(totalPrize);
+      }
+    }
+
+    reticleEls.forEach((btn) => {
+      btn.addEventListener('click', () => fireShot(Number(btn.dataset.target)));
     });
+    fireBtn.addEventListener('click', () => fireShot(weakIdx));
+    if (state.bonusTest) setTimeout(() => fireShot(weakIdx), 450);
   });
 }
 
-// ---------- Bonus 2: Ghost Trap 3×5 Hold & Spin (15-Slot Lock-and-Link) ----------
-function runTrapHoldAndSpin(initialGrid) {
-  return new Promise((resolve) => {
-    const tb = totalBet();
-    const cells = Array.from({ length: COLS * ROWS }, () => null);
-    let locked = 0;
-    for (let c = 0; c < COLS; c++) {
-      for (let r = 0; r < ROWS; r++) {
-        if (initialGrid[c][r] === 'trap') {
-          const mult = pickOrbMult();
-          cells[r * COLS + c] = { mult, val: mult * tb };
-          locked++;
-        }
+// ---------- Bonus 2: Ghost Trap 3×5 Hold & Spin (In-Reel Lock-and-Link) ----------
+async function runTrapHoldAndSpin(initialGrid) {
+  const tb = totalBet();
+  const cells = Array.from({ length: COLS * ROWS }, () => null);
+  let locked = 0;
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      if (initialGrid[c][r] === 'trap') {
+        const mult = pickOrbMult();
+        cells[r * COLS + c] = { mult, val: mult * tb };
+        locked++;
       }
     }
-    while (locked < 3) {
-      const idx = Math.floor(Math.random() * cells.length);
-      if (!cells[idx]) { const mult = pickOrbMult(); cells[idx] = { mult, val: mult * tb }; locked++; }
-    }
-    let respins = 3, spinning = false;
-    const sumVal = () => cells.reduce((a, c) => a + (c ? c.val : 0), 0);
+  }
+  while (locked < 3) {
+    const idx = Math.floor(Math.random() * cells.length);
+    if (!cells[idx]) { const mult = pickOrbMult(); cells[idx] = { mult, val: mult * tb }; locked++; }
+  }
+  let respins = 3;
+  const sumVal = () => cells.reduce((a, c) => a + (c ? c.val : 0), 0);
 
-    const m = modal(`
-      <p class="kicker">3+ Ghost Traps · Containment Lock &amp; Link</p>
-      <h2>GHOST TRAP HOLD &amp; SPIN</h2>
-      <p>Every new Plasma Orb locks in the trap and resets Respins to 3. Fill all 15 slots for the ×100 STAY PUFT GRAND!</p>
-      <div class="hs-hud">
-        <div class="hs-stat"><span>RESPINS LEFT</span><b id="hs-res">3</b></div>
-        <div class="hs-stat"><span>TRAPPED</span><b id="hs-cnt">${locked} / 15</b></div>
-        <div class="hs-stat"><span>TOTAL POT</span><b id="hs-pot">${fmt(sumVal())}</b></div>
-      </div>
-      <div class="hs-grid" id="hs-grid"></div>
-      <button class="btn ecto" id="hs-spin" type="button">Fire Trap Reels</button>
-    `);
+  enterBonus('trap-mode', {
+    kicker: 'BONUS 2 · 3+ GHOST TRAPS',
+    title: 'GHOST TRAP HOLD & SPIN',
+    stats: `RESPINS ${respins} · TRAPPED ${locked} / 15 · POT ${fmt(sumVal())}`,
+  }, 'trap');
+  stageVideo.setMode('fire', 'GHOST TRAP ACTIVE!', 'LOCK PLASMA ORBS INTO ALL 15 CONTAINMENT SLOTS FOR ×100 GRAND!', 25000);
+  sfx('bonus');
 
-    const gridEl = m.el.querySelector('#hs-grid');
-    const resEl = m.el.querySelector('#hs-res');
-    const cntEl = m.el.querySelector('#hs-cnt');
-    const potEl = m.el.querySelector('#hs-pot');
-    const btn = m.el.querySelector('#hs-spin');
+  hsLayer.hidden = false;
+  const renderBoard = (scanning = false) => {
+    hsLayer.innerHTML = cells.map((cell) => cell
+      ? `<div class="hs-cell locked"><img src="${ART.sym.orb}" alt=""><b>${fmt(cell.val)}</b></div>`
+      : `<div class="hs-cell ${scanning ? 'scanning' : ''}"></div>`).join('');
+    setStripStats(`RESPINS ${respins} · TRAPPED ${locked} / 15 · POT ${fmt(sumVal())}`);
+    msgEl.textContent = `GHOST TRAP HOLD & SPIN · ${respins} RESPIN${respins === 1 ? '' : 'S'} LEFT · ${locked}/15 ORBS`;
+  };
+  renderBoard(false);
 
-    const renderBoard = () => {
-      gridEl.innerHTML = cells.map((cell) => cell
-        ? `<div class="hs-cell locked"><img src="${ART.sym.orb}" alt=""><b>${fmt(cell.val)}</b></div>`
-        : `<div class="hs-cell"></div>`).join('');
-      resEl.textContent = String(respins);
-      cntEl.textContent = `${locked} / 15`;
-      potEl.textContent = fmt(sumVal());
-    };
-    renderBoard();
+  const onBoardTap = () => { if (spinWaiter) pressSpin(); };
+  hsLayer.addEventListener('click', onBoardTap);
 
-    btn.addEventListener('click', async () => {
-      if (spinning) return;
-      spinning = true; btn.disabled = true; sfx('proton');
-      await sleep(520);
-      let landed = 0;
-      for (let i = 0; i < cells.length; i++) {
-        if (!cells[i] && Math.random() < 0.14) {
-          const mult = pickOrbMult();
-          cells[i] = { mult, val: mult * tb };
-          locked++; landed++;
-        }
+  while (respins > 0 && locked < 15) {
+    await waitForSpin({ label: 'RESPIN', autoMs: (state.bonusTest || state.assist) ? 550 : 0 });
+    renderBoard(true);
+    sfx('proton');
+    await sleep(460);
+    let landed = 0;
+    for (let i = 0; i < cells.length; i++) {
+      if (!cells[i] && Math.random() < 0.14) {
+        const mult = pickOrbMult();
+        cells[i] = { mult, val: mult * tb };
+        locked++; landed++;
       }
-      if (landed > 0) { respins = 3; sfx('win'); }
-      else { respins--; sfx('stop'); }
-      renderBoard();
+    }
+    if (landed > 0) { respins = 3; sfx('win'); }
+    else { respins--; sfx('stop'); }
+    renderBoard(false);
+  }
 
-      if (respins <= 0 || locked >= 15) {
-        const grand = locked >= 15 ? tb * 100 : 0;
-        const total = sumVal() + grand;
-        sfx('bonus');
-        await sleep(500);
-        m.el.innerHTML = `
-          <p class="kicker">${grand ? 'ALL 15 SLOTS TRAPPED · GRAND JACKPOT!' : 'WE CAME, WE SAW, WE KICKED ITS...'}</p>
-          <h2>GHOST TRAP PAYOUT</h2>
-          <div class="big-win">+${fmt(total)}</div>
-          <p>${locked} Plasma Orbs captured${grand ? ` + ${fmt(grand)} GRAND jackpot` : ''}!</p>
-          <button class="btn ecto" type="button" data-done>Collect Credits</button>`;
-        m.el.querySelector('[data-done]').addEventListener('click', () => { m.close(); resolve(total); });
-      } else { spinning = false; btn.disabled = false; }
-    });
+  hsLayer.removeEventListener('click', onBoardTap);
+  const grand = locked >= 15 ? tb * 100 : 0;
+  const total = sumVal() + grand;
+  sfx('bonus');
+  await sleep(420);
+  hsLayer.hidden = true;
+  hsLayer.innerHTML = '';
+
+  await resultCard({
+    kicker: grand ? 'ALL 15 SLOTS TRAPPED · GRAND JACKPOT!' : 'Ghost Trap Hold & Spin Complete',
+    title: 'GHOST TRAP PAYOUT',
+    value: `+${fmt(total)}`,
+    sub: `${locked} Plasma Orbs captured${grand ? ` + ${fmt(grand)} GRAND jackpot` : ''}`,
+    art: ART.sym.trap,
+    theme: 'trap',
+    ms: 2600,
   });
+  exitBonus('trap-mode');
+  return total;
 }
 
 // ---------- Main Spin Pipeline ----------
@@ -1105,6 +1481,7 @@ async function spin(forcedGrid = null) {
   sfx('spin');
 
   const nextGrid = forcedGrid || spinGrid(isFree ? 'free' : 'base');
+  colPool.primeForSpin(nextGrid.flat().filter((s) => BUSTER_SYMS.includes(s)));
   const teaseCols = new Set();
   let scCount = 0;
   for (let c = 0; c < COLS; c++) {
@@ -1176,28 +1553,31 @@ async function spin(forcedGrid = null) {
       const bonusVal = Math.max(totalBet() * 8, tubeState.pot);
       tubeState.charge = 0; tubeState.pot = 0; tubeState.tanks[idx] = 2;
       paintTubes();
-      await sleep(400);
-      await new Promise((resM) => {
-        const m = modal(`
-          <p class="kicker">Containment Unit Overdrive!</p>
-          <h2>ECTOPLASM SURGE BONUS</h2>
-          <div class="bonus-art"><img src="${ART.sym.slimer}" alt=""></div>
-          <div class="big-win">+${fmt(bonusVal)}</div>
-          <p>The Containment Unit burst with pure ectoplasmic energy!</p>
-          <button class="btn ecto" type="button" data-done>Collect Bonus</button>
-        `);
-        sfx('bonus');
-        m.el.querySelector('[data-done]').addEventListener('click', () => { m.close(); resM(); });
-        if (state.bonusTest || state.assist) autoClick(m.el.querySelector('[data-done]'), 900, () => state.bonusTest || state.assist);
+      await sleep(360);
+      enterBonus('surge-mode', {
+        kicker: 'CONTAINMENT OVERDRIVE',
+        title: 'ECTOPLASM SURGE BONUS',
+        stats: `SURGE PAYOUT +${fmt(bonusVal)}`,
+      }, 'containment');
+      sfx('bonus');
+      await resultCard({
+        kicker: 'Containment Unit Overdrive',
+        title: 'ECTOPLASM SURGE BONUS',
+        value: `+${fmt(bonusVal)}`,
+        sub: 'The Containment Unit burst with pure ectoplasmic energy!',
+        art: ART.sym.slimer,
+        theme: 'ecto',
+        ms: 2400,
       });
+      exitBonus('surge-mode');
       bank.add(bonusVal); spinTotal += bonusVal; animateWin(spinTotal); sparkBurst(2.0);
     }
     saveTubes();
   }
 
-  // Trigger Stay Puft 7-Frame Boss Battle (3+ Plasma Orbs)
+  // Trigger Stay Puft Boss Battle (3+ Plasma Orbs)
   if (res.bossBonus && !isFree) {
-    await sleep(450);
+    await sleep(420);
     const bossWin = await runStayPuftBossBattle();
     bank.add(bossWin); spinTotal += bossWin; animateWin(spinTotal); sparkBurst(2.5);
     msgEl.textContent = `STAY PUFT BOSS BATTLE PAID ${fmt(bossWin)} CREDITS!`;
@@ -1205,7 +1585,7 @@ async function spin(forcedGrid = null) {
 
   // Trigger Ghost Trap 3×5 Hold & Spin (3+ Ghost Traps)
   if (res.trapBonus && !isFree) {
-    await sleep(450);
+    await sleep(420);
     const trapWin = await runTrapHoldAndSpin(nextGrid);
     bank.add(trapWin); spinTotal += trapWin; animateWin(spinTotal); sparkBurst(2.2);
     msgEl.textContent = `GHOST TRAP HOLD & SPIN PAID ${fmt(trapWin)} CREDITS!`;
@@ -1213,25 +1593,28 @@ async function spin(forcedGrid = null) {
 
   // Trigger Gozer Rooftop Free Spins (3+ Gozer Portals)
   if (res.freeSpins > 0) {
-    await sleep(450);
+    await sleep(420);
     const wasFree = isFree;
     state.free += res.freeSpins;
     if (!wasFree) state.freeTotal = 0;
     document.body.classList.add('free-mode');
     fsBanner.hidden = false;
     fsLeftEl.textContent = String(state.free);
-    theater.setMode('portal', 'GOZER TEMPLE OPENED!', `${res.freeSpins} FREE SPINS · ALL GHOSTBUSTER COLUMNS STAY LOCKED!`, 12000);
-    await new Promise((resM) => {
-      const m = modal(`
-        <p class="kicker">Gozer's Rooftop Temple</p>
-        <h2>${res.freeSpins} FREE SPINS</h2>
-        <div class="bonus-art"><img src="${ART.sym.gozer}" alt=""></div>
-        <p>Every Ghostbuster who expands stays LOCKED across all 3 rows for the entire rooftop battle!</p>
-        <button class="btn gozer" type="button" data-go>Defend Manhattan</button>
-      `);
-      sfx('bonus');
-      m.el.querySelector('[data-go]').addEventListener('click', () => { m.close(); resM(); });
-      if (state.bonusTest || state.assist) autoClick(m.el.querySelector('[data-go]'), 900, () => state.bonusTest || state.assist);
+    enterBonus('free-mode', {
+      kicker: "GOZER'S ROOFTOP TEMPLE",
+      title: `${res.freeSpins} FREE SPINS`,
+      stats: `${state.free} SPINS LEFT · GHOSTBUSTERS STAY LOCKED`,
+    }, 'rooftop');
+    stageVideo.setMode('portal', 'GOZER TEMPLE OPENED!', `${res.freeSpins} FREE SPINS · ALL GHOSTBUSTER COLUMNS STAY LOCKED!`, 12000);
+    sfx('bonus');
+    await resultCard({
+      kicker: "Gozer's Rooftop Temple",
+      title: `${res.freeSpins} FREE SPINS`,
+      sub: 'Every Ghostbuster who expands stays LOCKED across all 3 rows for the entire rooftop battle!',
+      art: ART.sym.gozer,
+      tap: 'Tap to defend Manhattan',
+      theme: 'gozer',
+      ms: 2100,
     });
   }
 
@@ -1245,25 +1628,29 @@ async function spin(forcedGrid = null) {
     if (changed) paintExpandedCols();
   }
 
+  // Keep upper strip stats updated during Gozer Free Spins
+  if (state.free > 0) {
+    setStripStats(`${state.free} SPINS LEFT · WON ${fmt(state.freeTotal)}`);
+  }
+
   // End Free Spins
   if (isFree && state.free === 0) {
     document.body.classList.remove('free-mode');
     fsBanner.hidden = true;
     state.lockedCols = {};
     paintExpandedCols();
-    await sleep(420);
-    await new Promise((resM) => {
-      const m = modal(`
-        <p class="kicker">Gozer Banished!</p>
-        <h2>ROOFTOP FREE SPINS TOTAL</h2>
-        <div class="big-win">+${fmt(state.freeTotal)}</div>
-        <p>Manhattan is safe and your Ghostbusters locked in huge wins!</p>
-        <button class="btn gozer" type="button" data-done>Back to Firehouse</button>
-      `);
-      sfx('bonus');
-      m.el.querySelector('[data-done]').addEventListener('click', () => { m.close(); resM(); });
-        if (state.bonusTest || state.assist) autoClick(m.el.querySelector('[data-done]'), 900, () => state.bonusTest || state.assist);
+    await sleep(380);
+    sfx('bonus');
+    await resultCard({
+      kicker: 'Gozer Banished',
+      title: 'ROOFTOP FREE SPINS TOTAL',
+      value: `+${fmt(state.freeTotal)}`,
+      sub: 'Manhattan is safe and your Ghostbusters locked in huge wins!',
+      art: ART.sym.gozer,
+      theme: 'gozer',
+      ms: 2500,
     });
+    exitBonus('free-mode');
   }
 
   state.spinning = false;
@@ -1358,8 +1745,8 @@ if (pickSlot) pickSlot.outerHTML = pickBonusHTML(BONUS_LIST);
 initPlayMenus();
 
 const autoSpin = createAutoSpin({
-  canSpin: () => !state.spinning && state.free === 0 && !document.querySelector('.modal-wrap'),
-  spin: () => { if (!state.spinning && state.free === 0) spin(); },
+  canSpin: () => !state.spinning && state.free === 0 && !state.inBonus,
+  spin: () => { if (!state.spinning && state.free === 0 && !state.inBonus) spin(); },
   getCredits: () => bank.get(),
   totalBet,
   toast,
@@ -1414,7 +1801,7 @@ syncTestButtons();
 root.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (!act) return;
-  if (act === 'spin') spin();
+  if (act === 'spin') pressSpin();
   if (act === 'drawer') { sfx('click'); toggleDrawer(); }
   if (act === 'test-mode') { sfx('click'); toggleBonusTestMode(); }
   if (handlePlayAct(act, e.target.closest('[data-act]'), { startBonus: startChosenBonus, autoSpin, sfx })) return;
@@ -1426,9 +1813,8 @@ root.addEventListener('click', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (document.querySelector('.modal-wrap')) return;
-  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); spin(); }
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); pressSpin(); }
 });
 
-window.__ghostbustersSlots = { spin, state, tubeState, toggleDrawer, toggleBonusTestMode, startChosenBonus, autoSpin, decks, theater };
+window.__ghostbustersSlots = { spin, pressSpin, state, tubeState, toggleDrawer, toggleBonusTestMode, startChosenBonus, autoSpin, decks, stageVideo, colPool, theater };
 if (decks[demo]) setTimeout(() => spin(decks[demo]), 400);

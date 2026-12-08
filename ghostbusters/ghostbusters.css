@@ -179,7 +179,7 @@ body.free-mode .ecto-tube {
 
 .screens-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 
-/* ---------- UPPER MONITOR: LIVE ANIMATED NYC FIREHOUSE & STAY PUFT SHOWDOWN ---------- */
+/* ---------- UPPER MONITOR: FIREHOUSE & STAY PUFT VIDEO DECK ---------- */
 .upper-screen {
   border-radius: 10px; overflow: hidden;
   background: #070b14;
@@ -189,15 +189,61 @@ body.free-mode .ecto-tube {
   display: flex; flex-direction: column; gap: 6px;
 }
 .upper-video {
-  position: relative; width: 100%; aspect-ratio: 860 / 280;
+  position: relative; width: 100%; aspect-ratio: 16 / 7; max-height: 215px;
   border-radius: 6px; overflow: hidden; background: #050914;
   border: 1.5px solid rgba(56, 232, 255, .45);
 }
-#topbox-canvas { width: 100%; height: 100%; display: block; }
+.uv-idle { position: absolute; inset: 0; overflow: hidden; }
+.uv-still, .uv-vid, .uv-hold {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; pointer-events: none;
+}
+.uv-still { z-index: 1; transition: opacity .35s ease; }
+.uv-vid { z-index: 2; }
+.upper-video.video-live .uv-still { opacity: 0; }
+.uv-hold { z-index: 3; opacity: 0; transition: opacity .12s linear; }
+.uv-hold.on { opacity: 1; }
+.uv-flare {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--fc, #2dff7a) 55%, transparent), transparent 72%);
+}
+.uv-flare.go { animation: uvFlare 680ms ease-out; }
+@keyframes uvFlare { 0% { opacity: .95; } 100% { opacity: 0; } }
+.uv-vignette {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 8, 18, .48) 0%, transparent 28%, transparent 66%, rgba(4, 8, 18, .72) 100%);
+}
+.uv-play-pill {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6;
+  padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--ecto);
+  background: rgba(5, 10, 20, .88); color: #eafff2; font-size: 11px; letter-spacing: .16em;
+  text-transform: uppercase; cursor: pointer; box-shadow: 0 0 18px rgba(45, 255, 122, .45);
+}
+.uv-host {
+  position: absolute; right: 10px; bottom: 30px; z-index: 6;
+  display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px;
+  border-radius: 999px; background: rgba(6, 10, 20, .9); border: 1.5px solid var(--hazard-y);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .75); opacity: 0; transform: translateY(8px);
+  transition: opacity .28s, transform .28s;
+}
+.uv-host.in { opacity: 1; transform: translateY(0); }
+.uv-host img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ecto); }
+.uv-host span { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #ffe88a; text-transform: uppercase; }
+.bonus-strip {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 7;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  max-width: 94%; padding: 4px 12px; border-radius: 999px;
+  background: rgba(6, 10, 20, .92); border: 1.5px solid var(--ecto);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .82);
+}
+.bs-kicker { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--ecto); }
+.bs-title { font-family: var(--f-ind); font-size: 12px; letter-spacing: .1em; color: #ffe88a; }
+.bs-stats { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: #eef4ff; font-variant-numeric: tabular-nums; }
 .upper-video-hud {
-  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  position: absolute; inset: 0; pointer-events: none; z-index: 5;
   display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px;
 }
+body.bonus-mode .upper-video-hud .video-top { opacity: 0; transition: opacity .2s; }
 .video-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .video-pill {
   padding: 2px 9px; border-radius: 4px;
@@ -364,6 +410,7 @@ body.free-mode .reels { background: linear-gradient(180deg, #1c0829, #080412); }
 .reels.has-win .cell:not(.win) img { opacity: .34; filter: grayscale(.4) brightness(.64); }
 
 /* FULL-COLUMN STICKY EXPANDING GHOSTBUSTERS OVERLAY */
+.col-vid-pool { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; left: 0; top: 0; }
 .expand-layer {
   position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr);
   pointer-events: none; z-index: 4;
@@ -380,9 +427,15 @@ body.free-mode .reels { background: linear-gradient(180deg, #1c0829, #080412); }
   65% { transform: scaleY(1.03); opacity: 1; }
   100% { transform: scaleY(1); opacity: 1; }
 }
-.exp-col img {
+.exp-col video, .exp-col img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 14%;
-  filter: drop-shadow(0 0 14px var(--ec, #ff8c1a));
+  filter: drop-shadow(0 0 14px var(--ec, #ff8c1a)); display: block;
+}
+.exp-col video { opacity: 0; transition: opacity .25s; }
+.exp-col.vid-on video { opacity: 1; }
+.exp-frame {
+  position: absolute; inset: 0; border: 1.5px solid rgba(255, 246, 214, .45);
+  box-shadow: inset 0 0 14px var(--ec, #ff8c1a); pointer-events: none;
 }
 .exp-badge-top {
   position: absolute; top: 5px; left: 3px; right: 3px; z-index: 2; text-align: center;
@@ -574,7 +627,7 @@ body.free-mode .spin-btn {
   box-shadow: 0 3px 0 #064a24, 0 0 18px rgba(45, 255, 122, .55);
 }
 
-/* ---------- Modals: Stay Puft 7-Frame Boss Battle, Ghost Trap 3×5 Hold & Spin, Gozer ---------- */
+/* ---------- Toast & In-Cabinet Bonus Overlays (Zero Floating Popups) ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translate(-50%, 30px); opacity: 0;
   padding: 11px 18px; border-radius: 10px; background: rgba(7, 12, 22, .96); border: 1px solid var(--hazard-y);
@@ -583,105 +636,196 @@ body.free-mode .spin-btn {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.good { border-color: var(--ecto); }
 
-.modal-wrap {
-  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px;
-  background: rgba(3, 6, 14, .86); backdrop-filter: blur(7px); opacity: 0; transition: opacity .3s;
-}
-.modal-wrap.in { opacity: 1; }
-.modal {
-  position: relative; width: min(720px, 100%); max-height: calc(100vh - 28px); overflow: auto;
-  padding: clamp(16px, 2.8vw, 26px); border-radius: 16px; text-align: center;
-  background: radial-gradient(560px 260px at 50% 0, rgba(45, 255, 122, .18), transparent 72%), linear-gradient(180deg, #131c2e, #060a14);
-  border: 2px solid var(--hazard-y); box-shadow: 0 0 0 5px rgba(5, 8, 16, .92), 0 30px 80px rgba(0, 0, 0, .88);
-}
-.modal .kicker { margin: 0 0 4px; letter-spacing: .3em; font-size: 11px; text-transform: uppercase; color: var(--ecto); }
-.modal h2 { margin: 0 0 6px; font-family: var(--f-ind); font-size: clamp(22px, 3.6vw, 34px); color: #ffe88a; }
-.modal p { color: var(--muted); margin: 4px 0 12px; font-size: 14px; }
-.modal .big-win { font-family: var(--f-ind); font-size: clamp(38px, 6.5vw, 60px); color: var(--ecto); text-shadow: 0 0 22px rgba(45, 255, 122, .65); margin: 8px 0; }
-.bonus-art { width: 150px; margin: 10px auto; filter: drop-shadow(0 0 22px rgba(217, 70, 239, .65)); }
-.bonus-art img { width: 100%; display: block; border-radius: 12px; border: 2px solid var(--hazard-y); }
-.btn {
-  appearance: none; border: 1.5px solid #ffe88a; cursor: pointer; border-radius: 10px; padding: 11px 22px;
-  font-family: var(--f-ind); font-size: 16px; letter-spacing: .14em; text-transform: uppercase;
-  color: #120902; background: linear-gradient(180deg, #fff2c2, #f5c400 55%, #a87600);
-  box-shadow: 0 4px 0 #4d3307;
-}
-.btn.crimson { background: linear-gradient(180deg, #ff5468, #d41028 55%, #7a0312); color: #fff; box-shadow: 0 4px 0 #42010c; }
-.btn.ecto { background: linear-gradient(180deg, #7bffb6, #19c769 55%, #087a3b); color: #03150b; box-shadow: 0 4px 0 #044a22; }
-.btn.gozer { background: linear-gradient(180deg, #f0abfc, #a21caf 55%, #581c87); color: #fff; box-shadow: 0 4px 0 #2e1065; }
-.btn:active { transform: translateY(3px); }
-
-/* Stay Puft 7-Frame Interactive Boss Battle Stage */
-.boss-arena {
-  position: relative; max-width: 560px; margin: 6px auto 12px;
-  border-radius: 14px; overflow: hidden; padding: 10px;
-  background: radial-gradient(circle at 50% 40%, #1a1030, #060a14 82%);
-  border: 2px solid var(--hazard-y);
-  box-shadow: inset 0 0 32px rgba(255, 140, 26, .25);
-}
-.boss-frame-wrap {
-  position: relative; height: 270px; display: flex; align-items: center; justify-content: center;
-}
-.boss-frame-wrap.shake { animation: bossShake 360ms ease; }
-@keyframes bossShake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-8px, 4px) scale(1.03); }
-  50% { transform: translate(8px, -4px) scale(1.05); }
-  75% { transform: translate(-5px, 2px); }
-}
-.boss-frame-img {
-  height: 100%; max-width: 100%; object-fit: contain; border-radius: 10px;
-  filter: drop-shadow(0 0 24px rgba(255, 140, 26, .5));
-}
-.boss-squad {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(245, 196, 0, .35);
-}
-.boss-buster {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-}
-.boss-buster img {
-  height: 86px; width: auto; max-width: 100%; object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .85));
-}
-.boss-buster span { font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
-.boss-hud {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 560px; margin: 0 auto 10px;
-}
-.boss-stat {
-  padding: 5px 8px; border-radius: 8px; background: #050a14; border: 1px solid rgba(45, 255, 122, .45);
-  display: flex; flex-direction: column; align-items: center;
-}
-.boss-stat span { font-size: 9.5px; letter-spacing: .18em; color: var(--muted); }
-.boss-stat b { font-size: 19px; color: var(--ecto); font-variant-numeric: tabular-nums; }
-
-/* Ghost Trap 3×5 Hold & Spin Board */
-.hs-hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 480px; margin: 0 auto 10px; }
-.hs-stat {
-  padding: 5px 8px; border-radius: 8px; background: #050a14; border: 1px solid rgba(245, 196, 0, .48);
-  display: flex; flex-direction: column; align-items: center;
-}
-.hs-stat span { font-size: 10px; letter-spacing: .2em; color: var(--muted); }
-.hs-stat b { font-size: 20px; color: #ffe88a; font-variant-numeric: tabular-nums; }
-.hs-grid {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
-  max-width: 480px; margin: 0 auto 14px; padding: 10px; border-radius: 12px;
-  background: #050a14; border: 2px solid var(--hazard-y);
-  box-shadow: inset 0 0 24px rgba(45, 255, 122, .2);
+/* In-Reel Ghost Trap 3x5 Hold & Spin Layer */
+.hs-layer {
+  position: absolute; inset: 0; z-index: 6;
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
+  gap: 5px; padding: 6px;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 28, 36, .92), rgba(4, 8, 16, .96));
+  cursor: pointer;
 }
 .hs-cell {
-  aspect-ratio: 1; border-radius: 8px; position: relative; display: grid; place-items: center;
-  background: rgba(14, 22, 36, .82); border: 1px dashed rgba(245, 196, 0, .28); overflow: hidden;
+  border-radius: 8px; position: relative; display: grid; place-items: center;
+  background: rgba(14, 22, 36, .78); border: 1px dashed rgba(245, 196, 0, .32); overflow: hidden;
+  transition: transform .2s, border-color .2s;
 }
+.hs-cell.scanning {
+  border-color: var(--cyan);
+  background: radial-gradient(circle, rgba(56, 232, 255, .24), rgba(10, 18, 30, .9));
+  animation: hsScan 240ms ease-in-out infinite alternate;
+}
+@keyframes hsScan { from { opacity: .65; } to { opacity: 1; } }
 .hs-cell.locked {
-  border: 2px solid var(--ecto); background: radial-gradient(circle, rgba(45, 255, 122, .28), #070d1a);
-  box-shadow: 0 0 14px rgba(45, 255, 122, .65); animation: cellLand 360ms ease-out;
+  border: 2px solid var(--ecto);
+  background: radial-gradient(circle, rgba(45, 255, 122, .28), #070d1a);
+  box-shadow: 0 0 14px rgba(45, 255, 122, .65);
+  animation: cellLand 340ms ease-out;
 }
-.hs-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .88; }
+.hs-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
 .hs-cell b {
-  position: relative; z-index: 2; padding: 2px 6px; border-radius: 999px;
-  background: rgba(5, 10, 18, .92); border: 1px solid var(--hazard-y); color: #ffe88a; font-size: 13px;
+  position: relative; z-index: 2; padding: 2px 7px; border-radius: 999px;
+  background: rgba(5, 10, 18, .92); border: 1px solid var(--hazard-y);
+  color: #ffe88a; font-size: 13px; font-variant-numeric: tabular-nums;
 }
+.hs-tap-pill {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 8;
+  padding: 5px 14px; border-radius: 999px; font-family: var(--f-ind);
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  background: rgba(6, 12, 22, .94); border: 1.5px solid var(--ecto); color: #d6ffe5;
+  box-shadow: 0 0 16px rgba(45, 255, 122, .45); pointer-events: none;
+}
+
+/* In-Cabinet Lower-Screen Bonus Stage (Stay Puft Boss + Result Cards) */
+.bonus-layer {
+  position: absolute; inset: 0; z-index: 12;
+  display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+  padding: 10px;
+  background: radial-gradient(ellipse at 50% 25%, rgba(28, 18, 48, .96), rgba(5, 8, 16, .98));
+  opacity: 0; transform: scale(.98); transition: opacity .24s ease, transform .24s ease;
+}
+.bonus-layer.show { opacity: 1; transform: scale(1); }
+.bonus-layer.shake { animation: bossShake 360ms ease; }
+@keyframes bossShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-7px, 4px) scale(1.015); }
+  45% { transform: translate(7px, -4px) scale(1.02); }
+  70% { transform: translate(-4px, 2px); }
+}
+
+.bl-card {
+  margin: auto; width: min(460px, 100%); padding: 18px 20px; border-radius: 14px; text-align: center;
+  background: radial-gradient(420px 180px at 50% 0, rgba(45, 255, 122, .16), transparent 72%), linear-gradient(180deg, #151d32, #070b15);
+  border: 2px solid var(--hazard-y); box-shadow: 0 0 36px rgba(0, 0, 0, .85);
+}
+.bonus-layer.theme-gozer .bl-card {
+  background: radial-gradient(420px 180px at 50% 0, rgba(217, 70, 239, .22), transparent 72%), linear-gradient(180deg, #211033, #080512);
+  border-color: var(--gozer);
+}
+.bonus-layer.theme-trap .bl-card { border-color: var(--ecto); }
+.bonus-layer.theme-boss .bl-card { border-color: var(--proton); }
+.bl-kicker { display: block; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ecto); margin-bottom: 4px; }
+.bl-title { margin: 0 0 6px; font-family: var(--f-ind); font-size: clamp(20px, 3vw, 28px); color: #ffe88a; }
+.bl-art { width: 82px; height: 82px; margin: 6px auto 8px; border-radius: 12px; object-fit: cover; border: 2px solid var(--hazard-y); }
+.bl-value {
+  font-family: var(--f-ind); font-size: clamp(32px, 5vw, 48px);
+  color: var(--ecto); text-shadow: 0 0 22px rgba(45, 255, 122, .65); margin: 4px 0;
+}
+.bl-sub { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+.bl-tap {
+  display: inline-block; padding: 6px 16px; border-radius: 999px;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  background: rgba(245, 196, 0, .14); border: 1px solid rgba(245, 196, 0, .6); color: #ffe88a;
+}
+
+/* Interactive Stay Puft Boss Battle Inside the Cabinet */
+.bl-boss { padding: 8px 10px; justify-content: space-between; gap: 6px; }
+.boss-stage-shell { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0; }
+.boss-hud {
+  display: grid; grid-template-columns: 1.5fr .9fr 1.1fr; gap: 6px; align-items: stretch;
+}
+.boss-stat {
+  padding: 4px 8px; border-radius: 7px; background: rgba(5, 10, 18, .92);
+  border: 1px solid rgba(245, 196, 0, .42); display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.boss-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.boss-stat span { font-size: 9.5px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+.boss-stat b { font-size: 14px; color: var(--ecto); font-variant-numeric: tabular-nums; }
+.boss-hp-track {
+  height: 7px; border-radius: 999px; background: #141c2c; overflow: hidden;
+  border: 1px solid rgba(255, 140, 26, .45);
+}
+.boss-hp-fill {
+  height: 100%; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #e61c32 0%, #ff8c1a 55%, #f5c400 100%);
+  box-shadow: 0 0 10px rgba(255, 140, 26, .8);
+  transition: width 360ms cubic-bezier(.22, .85, .32, 1);
+}
+
+.boss-viewport {
+  position: relative; flex: 1; min-height: 170px; border-radius: 10px; overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #201238, #060a14 86%);
+  border: 2px solid var(--hazard-y);
+  box-shadow: inset 0 0 28px rgba(255, 140, 26, .24);
+}
+.boss-bg-img {
+  position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+  display: block; transition: transform .22s ease, filter .22s ease;
+}
+.boss-viewport.hit .boss-bg-img { filter: brightness(1.45) contrast(1.18) saturate(1.3); transform: scale(1.03); }
+.boss-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.boss-targets { position: absolute; inset: 0; z-index: 3; }
+.boss-reticle {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 54px; height: 54px; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, rgba(245, 196, 0, .26), rgba(5, 10, 20, .62));
+  border: 2px dashed rgba(245, 196, 0, .82); color: #fff6cc;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+}
+.boss-reticle:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.1); border-color: #fff; }
+.boss-reticle.weak {
+  border-style: solid; border-color: var(--ecto);
+  background: radial-gradient(circle, rgba(45, 255, 122, .38), rgba(5, 10, 20, .72));
+  box-shadow: 0 0 20px rgba(45, 255, 122, .85);
+  animation: reticlePulse 850ms ease-in-out infinite;
+}
+@keyframes reticlePulse {
+  50% { box-shadow: 0 0 32px rgba(45, 255, 122, 1), 0 0 12px #ffe88a; filter: brightness(1.22); }
+}
+.boss-reticle b { font-family: var(--f-ind); font-size: 9.5px; letter-spacing: .08em; line-height: 1; }
+.boss-reticle span { font-size: 8px; letter-spacing: .12em; color: var(--ecto); text-transform: uppercase; }
+.boss-reticle:disabled { opacity: .45; cursor: default; }
+
+.boss-callout {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 4;
+  max-width: 94%; padding: 3px 12px; border-radius: 999px;
+  background: rgba(5, 9, 18, .9); border: 1px solid rgba(245, 196, 0, .65);
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #fff4cc;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+
+.boss-charge-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+}
+.boss-meter-box {
+  position: relative; height: 22px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(90deg, #1b2436 0%, #7a2d0c 26%, #148040 42%, #2dff7a 50%, #148040 58%, #7a2d0c 74%, #1b2436 100%);
+  border: 1.5px solid rgba(245, 196, 0, .65);
+}
+.boss-meter-zone {
+  position: absolute; top: 0; bottom: 0; left: 38%; width: 24%;
+  border-left: 1.5px dashed #ffe88a; border-right: 1.5px dashed #ffe88a;
+  background: rgba(255, 255, 255, .14); pointer-events: none;
+}
+.boss-meter-needle {
+  position: absolute; top: 1px; bottom: 1px; width: 6px; left: 50%; transform: translateX(-50%);
+  border-radius: 3px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 14px var(--hazard-y);
+  pointer-events: none;
+}
+.boss-meter-lbl {
+  position: relative; z-index: 2; display: grid; place-items: center; height: 100%;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+.boss-fire-btn {
+  appearance: none; border: 1.5px solid #ffe88a; border-radius: 8px; padding: 6px 14px;
+  cursor: pointer; font-family: var(--f-ind); font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ff5468, #c4122b 62%, #750412); color: #fff;
+  box-shadow: 0 3px 0 #42010c, 0 0 14px rgba(230, 28, 50, .45); white-space: nowrap;
+}
+.boss-fire-btn:active { transform: translateY(2px); }
+.boss-fire-btn:disabled { opacity: .5; cursor: default; }
+
+.boss-squad {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.boss-buster {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 6px;
+  border-radius: 7px; background: rgba(7, 12, 22, .9); border: 1px solid rgba(255, 255, 255, .16);
+  border-bottom: 2.5px solid var(--bc, var(--ecto));
+}
+.boss-buster img { height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .85)); }
+.boss-buster span { font-size: 10px; font-weight: 700; letter-spacing: .1em; color: #eef4ff; text-transform: uppercase; }
 
 @media (max-width: 720px) {
   :root { --cell: calc((100vw - 74px) / 5); }
@@ -718,4 +862,8 @@ body.free-mode .spin-btn {
   .exp-badge-top { font-size: 7.5px; }
   .exp-badge-bot b { font-size: 10.5px; }
   .exp-badge-bot span { font-size: 7px; }
+  .boss-reticle { width: 44px; height: 44px; }
+  .boss-buster span { display: none; }
+  .boss-buster img { height: 34px; }
+  .boss-fire-btn { padding: 6px 10px; font-size: 11px; }
 }
