@@ -1,0 +1,9 @@
+{
+  "install": "if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v cwebp >/dev/null 2>&1; then sudo DEBIAN_FRONTEND=noninteractive apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg webp; fi; command -v serve >/dev/null 2>&1 || npm install -g serve",
+  "terminals": [
+    {
+      "name": "Dev Server",
+      "command": "npm run dev"
+    }
+  ]
+}
