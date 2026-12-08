@@ -704,3 +704,176 @@ button, a { font-family: inherit; }
 .scene-sleigh .panel { height: auto; }
 .workshop-bar .mult-line { font-family: var(--f-ui); color: #fff6e4; }
 .theme-globe .blurb { position: relative; z-index: 3; background: rgba(8, 24, 48, .8); border-radius: 8px; padding: 4px 6px; }
+
+/* ---------- Cabinet Fit, Upper Stage Ribbon & Upgraded Cluster / Bonus FX ---------- */
+.firebox { position: relative; }
+
+@media (min-width: 721px) {
+  html, .chimney { --cell: clamp(44px, min(6.4vh, 62px), 62px); }
+  .chimney {
+    width: fit-content; min-width: min(580px, calc(100vw - 32px)); max-width: 680px;
+    margin: 4px auto 12px; padding: 6px 14px 10px;
+    border-radius: 16px; border: 2px solid rgba(245, 205, 106, .55);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .82);
+  }
+  .cab-topper {
+    width: 100%; display: flex; justify-content: center; align-items: center;
+    max-height: 98px; margin: 0 auto 4px;
+  }
+  .cab-topper .topper-sign, .cab-topper img { max-height: 96px; width: auto; max-width: 100%; object-fit: contain; display: block; }
+  .cab-video { width: 100%; height: 166px; max-height: 166px; aspect-ratio: auto; margin: 0 auto 6px; }
+  .firebox { width: 100%; padding: 6px; border-width: 5px; margin: 0 auto; }
+  .reels { width: calc(var(--cell) * 6); margin: 0 auto; display: grid; grid-template-columns: repeat(6, var(--cell)); }
+  .reel { height: calc(var(--cell) * 6); }
+  .cell { height: var(--cell); }
+  .firepit { height: 34px; }
+  .hearth { width: 100%; margin: 0 auto; }
+  .hearth-deck { margin: 4px 0 0; padding: 8px 10px 12px; background-size: cover; border-radius: 0 0 10px 10px; }
+  .spin-seal { width: 80px; height: 80px; font-size: 15px; }
+  .meter { height: 56px; min-width: 112px; }
+  .seal { width: 52px; height: 52px; }
+  .plaque-btn, .auto-spin-btn, .auto-spin-stop, .drawer-handle { min-width: 104px; min-height: 52px; font-size: 13px; }
+}
+
+.cab-video { position: relative; overflow: hidden; border-radius: 10px; border: 2px solid rgba(245, 205, 106, .6); background: #140806; }
+.cab-video .uv-still, .cab-video video { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .45s ease, transform 5s ease; }
+.cab-video .uv-still { animation: stageDrift 14s ease-in-out infinite alternate; }
+@keyframes stageDrift { from { transform: scale(1); } to { transform: scale(1.06); } }
+.cab-video .uv-vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(16, 6, 4, .42) 0%, transparent 32%, transparent 64%, rgba(16, 6, 4, .74) 100%);
+}
+.cab-video .bonus-strip[hidden] { display: none !important; }
+.cab-video .bonus-strip {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 94%;
+  padding: 4px 13px; border-radius: 999px;
+  background: rgba(24, 9, 6, .9); border: 1.5px solid var(--gold, #f5cd6a);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .75);
+}
+.bs-kicker { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: #ffd978; }
+.bs-title { font-family: var(--f-display); font-size: 13px; color: #fff6e4; }
+.bs-stats { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: #9effb8; font-variant-numeric: tabular-nums; }
+.stage-caption {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 3;
+  max-width: 92%; padding: 2px 12px; border-radius: 999px;
+  background: rgba(18, 8, 6, .84); border: 1px solid rgba(245, 205, 106, .55);
+  color: #fff1c2; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+
+.reels { position: relative; }
+.coin-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+.cascade-pill {
+  position: absolute; right: 10px; top: 8px; z-index: 8; pointer-events: none;
+  padding: 4px 11px; border-radius: 999px; font-family: var(--f-display); font-size: 14px;
+  background: linear-gradient(180deg, #ffe79a, #d99520); color: #2a0c06;
+  border: 1.5px solid #fff5cf; box-shadow: 0 0 18px rgba(255, 200, 60, .8);
+  animation: popIn .28s ease-out;
+}
+.cascade-pill[hidden] { display: none !important; }
+@keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.cell.removing img { transform: scale(.2) rotate(12deg); opacity: 0; transition: transform .24s ease-in, opacity .22s ease-in; }
+.cell.drop-in img { animation: dropBounce 320ms cubic-bezier(.18, .9, .32, 1.18); }
+@keyframes dropBounce { from { transform: translateY(-48px) scale(.9); opacity: .25; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* Bonus Layer Strictly Inside Fireplace Box */
+.bonus-layer {
+  position: absolute; inset: 4px; z-index: 12; border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; padding: 10px; gap: 6px;
+  background: radial-gradient(circle at 50% 25%, rgba(62, 22, 16, .96), rgba(14, 6, 4, .98));
+  border: 2px solid rgba(245, 205, 106, .75);
+  color: #fff6ea;
+}
+.bonus-layer[hidden] { display: none !important; }
+.bn-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bn-head h3 { margin: 0; font-family: var(--f-display); font-size: clamp(15px, 2.2vw, 20px); color: #ffe59e; }
+.bn-pill {
+  padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+  background: rgba(12, 6, 4, .88); border: 1px solid rgba(245, 205, 106, .58); color: #9effb8;
+  font-variant-numeric: tabular-nums;
+}
+.bn-grid-advent { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
+.bn-grid-presents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; min-height: 0; }
+.bn-grid-cookies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; max-width: 260px; margin: 0 auto; width: 100%; }
+.bn-grid-globe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex: 1; min-height: 0; }
+
+.door, .gift, .cookie, .bauble {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: rgba(34, 14, 10, .86); border: 1px solid rgba(245, 205, 106, .42); border-radius: 9px;
+  padding: 4px; position: relative; min-height: 44px; overflow: hidden;
+}
+.door img, .gift img, .cookie img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+.bauble { background: rgba(10, 24, 44, .78); border-color: rgba(140, 210, 255, .34); }
+.bauble.lit {
+  background: radial-gradient(circle at 50% 42%, rgba(56, 150, 214, .45), rgba(10, 24, 46, .95));
+  border: 2px solid #8ae2ff; box-shadow: 0 0 14px rgba(138, 226, 255, .55);
+}
+.bauble img { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; pointer-events: none; }
+.bauble b {
+  position: relative; z-index: 2; padding: 1px 6px; border-radius: 999px;
+  background: rgba(8, 16, 30, .92); border: 1px solid #f5cd6a; color: #ffe79a; font-size: 11px;
+}
+.door.today { border: 2px solid #ffe7a3; box-shadow: 0 0 18px rgba(255, 214, 100, .85); animation: nosePulse 1s ease-in-out infinite; }
+.gift.matched, .cookie.matched { border: 2px solid #5cff9a; box-shadow: 0 0 16px rgba(92, 255, 154, .75); background: rgba(20, 64, 38, .85); }
+.cookie.baking { animation: popIn .28s ease-out; box-shadow: 0 0 18px rgba(255, 175, 65, .7); }
+
+/* Animated Sleigh Flight Rail */
+.sleigh-track { position: relative; height: 44px; margin: 2px 6px; border-bottom: 2px dashed rgba(245, 205, 106, .45); }
+.sleigh-runner {
+  position: absolute; top: 2px; left: 4%; width: 46px; height: 38px; object-fit: contain;
+  transition: left 420ms cubic-bezier(.22, .85, .32, 1);
+  filter: drop-shadow(0 0 10px #ffe59e);
+}
+.sleigh-houses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; flex: 1; align-items: end; }
+.sleigh-house {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px 2px; border-radius: 10px; background: rgba(14, 24, 44, .72);
+  border: 1px solid rgba(180, 210, 255, .28); transition: transform .22s, border-color .22s, box-shadow .22s;
+}
+.sleigh-house img { width: 38px; height: 38px; object-fit: contain; }
+.sleigh-house.active { transform: translateY(-4px); border-color: #ffe59e; box-shadow: 0 0 16px rgba(255, 229, 158, .7); }
+.sleigh-house.dark { opacity: .48; filter: grayscale(.6); }
+.sleigh-house.chimney { border-color: #ff9a3c; background: rgba(70, 30, 12, .85); }
+.sleigh-house.gift { border-color: #5cff9a; background: rgba(16, 62, 34, .85); }
+
+/* Carol Wheel SVG with Crisp Multipliers */
+.carol-wheel-wrap { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; }
+.carol-wheel-frame { position: relative; width: min(215px, 54vw); aspect-ratio: 1; }
+.carol-wheel-frame .wheel-pointer { top: -8px; }
+.carol-wheel-rotor {
+  width: 100%; height: 100%; border-radius: 50%;
+  transition: transform 3.2s cubic-bezier(.14, .88, .22, 1);
+  box-shadow: 0 0 28px rgba(245, 205, 106, .45);
+}
+.carol-wheel-rotor svg { width: 100%; height: 100%; display: block; }
+
+/* In-Cabinet Result Card */
+.bl-card {
+  margin: auto; width: min(390px, 100%); padding: 16px 18px; border-radius: 14px; text-align: center;
+  background: radial-gradient(360px 150px at 50% 0, rgba(255, 214, 110, .2), transparent 70%), linear-gradient(180deg, #32150e, #120604);
+  border: 2px solid #f5cd6a; box-shadow: 0 14px 40px rgba(0, 0, 0, .85); cursor: pointer;
+}
+.bl-kicker { display: block; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #ffe59e; margin-bottom: 4px; }
+.bl-title { margin: 0 0 6px; font-family: var(--f-display); font-size: clamp(19px, 3vw, 26px); color: #fff6e4; }
+.bl-value { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); color: #7dff9b; text-shadow: 0 0 18px rgba(125, 255, 155, .55); margin: 4px 0; }
+.bl-sub { margin: 4px 0 10px; font-size: 13px; color: #f6dfc4; }
+.bl-tap { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; background: rgba(245, 205, 106, .16); border: 1px solid rgba(245, 205, 106, .6); color: #fff1c2; }
+
+@media (max-width: 720px) {
+  :root, html, .chimney { --cell: calc((100vw - 26px) / 6); }
+  .chimney { width: 100%; max-width: 100%; margin: 0; padding: 4px 4px 8px; overflow-x: clip; }
+  .cab-topper { width: 100%; display: flex; justify-content: center; max-height: 76px; margin: 0 auto 2px; }
+  .cab-topper .topper-sign, .cab-topper img { max-height: 74px; max-width: 96%; width: auto; height: auto; object-fit: contain; display: block; }
+  .cab-video { width: 100%; max-width: 100%; height: 128px; margin: 2px 0 4px; }
+  .firebox { width: 100%; margin: 0; padding: 3px; border-width: 4px; }
+  .reels { width: 100%; max-width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .reel { height: calc(var(--cell) * 6); }
+  .cell { height: var(--cell); }
+  .hearth { width: 100%; margin: 0; }
+  .sleigh-houses { grid-template-columns: repeat(3, 1fr); }
+  .bn-grid-advent { grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .door img, .gift img, .cookie img { width: 24px; height: 24px; }
+  .bauble img { width: 30px; height: 30px; }
+}
