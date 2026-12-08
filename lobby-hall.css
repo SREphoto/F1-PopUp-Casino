@@ -6,6 +6,12 @@ body[data-view="lobby"] { background: #05060c; overflow-x: hidden; }
 body[data-view="lobby"] .topbar {
   background: linear-gradient(180deg, rgba(5, 6, 12, .94), rgba(5, 6, 12, .7));
 }
+@media (min-width: 721px) {
+  body[data-view="lobby"] header.topbar {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
 
 .jackpot-ticker {
   position: relative;

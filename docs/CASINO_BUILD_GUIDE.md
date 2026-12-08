@@ -1,15 +1,12 @@
 # Pop-Up Casino build guide (for Antigravity or any coding agent)
 
-> **Standalone Repo Note:** The Pop-Up Casino was extracted from `2026-F1-Nimble-Car/casino/` to `https://github.com/SREphoto/F1-PopUp-Casino` (where all casino files live at the repo root instead of inside `casino/`).
-
-Owner: Samuel Erwin (SREdesigns.com). Repo: https://github.com/SREphoto/2026-F1-Nimble-Car
-Live site: https://formula-1-apex.web.app/casino/
-Preview site: https://formula-1-apex--preview-3uprr3e1.web.app/casino/
+Owner: Samuel Erwin (SREdesigns.com). Repo: https://github.com/SREphoto/F1-PopUp-Casino
+Live site: https://srephoto.github.io/F1-PopUp-Casino/
 
 ## Ground rules (read first)
 
-1. Never push to `main`. Every push to main goes live right away (the workflow `.github/workflows/deploy.yml` deploys to Firebase project `formula-1-apex`). Work on a branch, put it on the preview, and wait for Samuel to say yes.
-2. To show the preview, run the GitHub workflow "Deploy Preview Channel to Firebase Hosting" (`.github/workflows/preview.yml`) on your branch with "Run workflow", or open a pull request. There is only one preview site, so the last deploy wins.
+1. Never push to `main`. Every merge to `main` publishes straight to the live GitHub Pages site (`https://srephoto.github.io/F1-PopUp-Casino/`). Work on a branch, open a pull request, and wait for Samuel to say yes.
+2. Test changes locally with `npm test` and `npm run dev` (and check desktop and phone screenshots) before opening a pull request so Samuel can review before merging to `main`.
 3. Back up often. Push your branch to GitHub so nothing is lost if a computer resets.
 4. Play credits only. No dollar signs, no real money, no buying credits.
 5. Never touch anything to do with ChemMate. It is a separate project.
@@ -21,14 +18,14 @@ Preview site: https://formula-1-apex--preview-3uprr3e1.web.app/casino/
 
 These are live now: the High Roller Floor lobby (a marble hall with a gold vault door), the full-screen vault (pocket and vault balances, piggy bank, 7-day streak, hourly chest), the shared credit balance, and new controls on every machine. The controls are Auto Test, Pick Bonus, line bets 1, 2, 3, 5, 10, 20, 25, 50, 100, and Auto Spin for 10, 25, 50, 100, 250 or until stopped. Also live: a taller top bar for iPhones that keeps buttons out from under the island when the casino is installed on the home screen, a fix that stops the page zooming, and full-size signs on phones.
 
-Ghostbusters upgrade (unfinished): branch `feat/ghostbusters-upgrade`, commit `7390afc`. It has new upper-screen loops (`casino/assets/ghostbusters/stage-loop-1..4.mp4`), one bonus clip per bonus (`stage-bonus-trap`, `-rooftop`, `-containment`, `-boss`), and large rewrites of `ghostbusters.js`, `ghostbusters.css` and the math file. It has NOT been tested or put on the preview. Next steps: run the math tests, open it in a browser, fix whatever breaks, check all 4 bonuses with Pick Bonus, check iPhone sizes, then deploy the preview.
+Ghostbusters upgrade (unfinished): branch `feat/ghostbusters-upgrade`, commit `7390afc`. It has new upper-screen loops (`assets/ghostbusters/stage-loop-1..4.mp4`), one bonus clip per bonus (`stage-bonus-trap`, `-rooftop`, `-containment`, `-boss`), and large rewrites of `ghostbusters.js`, `ghostbusters.css` and the math file. It has NOT been tested or put on the preview. Next steps: run the math tests, open it in a browser, fix whatever breaks, check all 4 bonuses with Pick Bonus, check iPhone sizes, then deploy the preview.
 
 Queued after that: the Christmas Plinko video cabinet, then the Christmas Extravaganza slot on a 10x6 board, and Samuel's new idea, an Advent calendar.
 
 ## How the casino is laid out
 
 ```
-casino/
+./
   index.html, casino.css, lobby-hall.css   lobby (High Roller Floor)
   vault.css, js/vault-ui.mjs               vault room
   js/bank.mjs                              shared credit balance used by every machine
@@ -58,13 +55,13 @@ Each machine folder has `index.html`, `<name>.css`, and `js/<name>.js` (the game
 
 ## How to build a new slot machine, step by step
 
-1. Copy `casino/smurfs/` to a new folder, for example `casino/christmas/`, and rename the files. Mushroom Hollow is the cleanest example of every part of the standard.
-2. Make a new assets folder, `casino/assets/christmas/`.
+1. Copy `smurfs/` to a new folder, for example `christmas/`, and rename the files. Mushroom Hollow is the cleanest example of every part of the standard.
+2. Make a new assets folder, `assets/christmas/`.
 3. Edit `index.html`: page title, sign, colors and fonts. Keep the shared CSS links (`iphone-shell.css`, `vault.css`, `machine-controls.css`), the top bar layout, and the viewport line exactly as they are, because they carry the iPhone fixes.
-4. Edit the math file: board size, symbols, paylines, the pay table, how often each symbol appears, and what triggers each bonus. Then update the test file and run it with `node casino/christmas/js/christmas-math.test.mjs`. Adjust symbol weights and pays until the payout rate is 95% to 97%.
+4. Edit the math file: board size, symbols, paylines, the pay table, how often each symbol appears, and what triggers each bonus. Then update the test file and run it with `node christmas/js/christmas-math.test.mjs`. Adjust symbol weights and pays until the payout rate is 95% to 97%.
 5. Edit the game file: the symbol art list (`ART`), the upper video clip list (`MEDIA`), the 4 bonus functions, and `BONUS_LIST` plus the `decks` test boards that Pick Bonus and Auto Test use to force each bonus.
 6. Change `ASSET_V` at the top of the game file every time you replace art or video, so phones load the new files instead of old ones they saved.
-7. Add the machine to the lobby in `casino/index.html` (a new gold card with a picture and a link).
+7. Add the machine to the lobby in `index.html` (a new gold card with a picture and a link).
 8. Test (see below), push the branch, deploy the preview and send Samuel screenshots.
 
 ## How the upper video screen works
@@ -114,7 +111,7 @@ A calendar in the lobby (or inside the vault) with 25 doors, December 1 to 25. E
 ## How to test before showing Samuel
 
 1. Run the math test for the machine, and confirm the payout rate is 95% to 97% and every test passes.
-2. Start a local server from the repo root (`npx serve .` or `python3 -m http.server`) and open `/casino/`.
+2. Start a local server from the repo root (`npm run dev` or `python3 -m http.server`) and open the root URL (`/`).
 3. Check every bonus with Pick Bonus, then let Auto Test run through all of them.
 4. Check the browser console has no errors.
 5. Take screenshots at 1280x960 (desktop), 390x844 (iPhone), 375x667 (iPhone SE), and the home-screen app view. Make sure the top buttons clear the island, nothing is cut off, and you can scroll to reach Spin.

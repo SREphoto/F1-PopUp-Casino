@@ -1,6 +1,9 @@
 # F1 Pop-Up Casino
 
-Standalone Las Vegas paddock & themed video slot cabinet collection (extracted from `2026-F1-Nimble-Car`).
+Standalone Las Vegas paddock and themed video slot cabinet collection. Play credits only.
+
+## Live Site
+- https://srephoto.github.io/F1-PopUp-Casino/
 
 ## Included Games
 - **Lobby & Pit Lane Bays**: Pit Lane Slots, Blackjack Legends, Grid Dice (`js/`)
