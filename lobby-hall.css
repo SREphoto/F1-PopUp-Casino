@@ -255,6 +255,13 @@ body[data-view="lobby"] .topbar {
   white-space: normal;
   font-size: 12px;
 }
+.hall-cab[data-slot="gremlins"] {
+  left: 24%;
+  bottom: 8%;
+  width: 13.5%;
+  --tilt: perspective(600px) rotateY(10deg);
+  z-index: 5;
+}
 
 .lobby-foot {
   position: relative;
