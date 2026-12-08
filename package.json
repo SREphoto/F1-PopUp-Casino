@@ -1,0 +1,9 @@
+{
+  "name": "f1-popup-casino",
+  "version": "1.0.0",
+  "description": "Standalone Pop-Up Casino — 60 FPS video slot cabinets, Blackjack Legends, and 3D dice.",
+  "scripts": {
+    "dev": "npx serve -l 8080 .",
+    "test": "node --test js/slots-math.test.mjs carebears/js/carebears-math.test.mjs christmas/js/christmas-math.test.mjs ghostbusters/js/ghostbusters-math.test.mjs sleeptoken/js/sleeptoken-math.test.mjs smurfs/js/smurfs-math.test.mjs"
+  }
+}

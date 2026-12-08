@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Ghostbusters · Who Ya Gonna Call? 3×5 Slots</title>
+  <meta name="description" content="Ghostbusters dual-screen 3x5 video slot machine with live animated NYC Firehouse & Stay Puft showdown, full-column sticky Ghostbusters, 7-frame Stay Puft Boss Battle, Ghost Trap 3x5 Hold & Spin, and Gozer Rooftop Free Spins." />
+  <meta name="theme-color" content="#050911" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pit Lane Casino" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../iphone-shell.css?v=1" />
+  <link rel="stylesheet" href="../vault.css?v=1" />
+  <link rel="stylesheet" href="ghostbusters.css?v=2" />
+  <link rel="stylesheet" href="../machine-controls.css?v=6" />
+</head>
+<body>
+  <canvas id="ectodust" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="top-left">
+      <a class="pill-btn" href="../index.html">‹ Lobby</a>
+    </div>
+    <div class="brand-mini">GHOSTBUSTERS · HOOK &amp; LADDER 8</div>
+    <div class="top-tools">
+      <button class="pill-btn auto-test-btn" id="auto-test-btn" type="button" aria-pressed="false" title="Automatically cycle through every bonus round">Auto Test</button>
+      <div class="pick-bonus" id="pick-bonus-slot"></div>
+    </div>
+    <div class="top-right">
+      <button class="pill-btn" id="top-help-btn" type="button">Paytable</button>
+      <button class="vault-btn" id="vault-btn" type="button" aria-label="Open your vault" title="Your vault">
+        <span class="vault-btn-icon" aria-hidden="true"></span>
+        <span class="vault-btn-dot" hidden></span>
+      </button>
+      <div class="credits" id="credits" title="Shared Casino Fun Credits (play money)">
+        <span class="credits-orb" aria-hidden="true"></span>
+        <span class="credits-num" id="credits-num">5,000</span>
+        <span class="credits-lbl">credits</span>
+      </div>
+      <button class="icon-btn" id="mute-btn" type="button" aria-label="Mute sounds" title="Sound on/off">🔊</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/ghostbusters.js?v=2"></script>
+</body>
+</html>

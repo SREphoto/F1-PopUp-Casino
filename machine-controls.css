@@ -1,0 +1,199 @@
+/* Shared play controls, short-phone layout, and iPhone home-screen (standalone) behavior. */
+
+html {
+  height: auto;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html, body {
+  overscroll-behavior: none;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+  height: auto;
+  touch-action: manipulation;
+  padding-bottom: max(20px, calc(12px + env(safe-area-inset-bottom, 0px)));
+}
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+button, a, [role="button"],
+.pill-btn, .icon-btn, .spin-btn, .sq-btn, .round-btn, .back-btn,
+.auto-test-btn, .pick-bonus-btn, .auto-spin-btn, .auto-spin-stop,
+.drawer-handle, .rune-tray, .line-tag, .line-tags span {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* --safe-top lets tests emulate a Dynamic Island inset (~59px). In real iOS it falls back to env(). */
+header.topbar, .topbar {
+  padding-top: max(8px, var(--safe-top, env(safe-area-inset-top, 0px)));
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+
+/* Home-screen web app: black-translucent status bar draws the island over the page, so add a little extra room. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  header.topbar, .topbar {
+    padding-top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px);
+  }
+}
+html[data-standalone] header.topbar,
+html[data-standalone] .topbar {
+  padding-top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px);
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Pick Bonus + Auto Spin menus */
+.pick-bonus, .auto-spin { position: relative; display: inline-flex; align-items: center; }
+.pick-bonus-menu, .auto-spin-menu {
+  position: absolute;
+  z-index: 80;
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(8, 10, 24, .97);
+  border: 1px solid rgba(255, 220, 150, .45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .75);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pick-bonus-menu { top: calc(100% + 6px); right: 0; }
+.auto-spin-menu { bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.pick-bonus-menu[hidden], .auto-spin-menu[hidden] { display: none !important; }
+.pick-bonus-menu button, .auto-spin-menu button {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pick-bonus-menu button:hover, .auto-spin-menu button:hover,
+.pick-bonus-menu button:focus-visible, .auto-spin-menu button:focus-visible {
+  background: rgba(255, 255, 255, .1);
+}
+.auto-spin-label {
+  padding: 2px 12px 6px;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+.auto-spin-stop {
+  white-space: nowrap;
+}
+.auto-spin-stop .auto-left,
+.auto-spin-stop small {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  opacity: .9;
+}
+.auto-spin-btn.active, .auto-spin-stop {
+  box-shadow: 0 0 16px rgba(255, 200, 80, .45);
+}
+
+body:not([data-view="slots"]) .slots-tools { display: none !important; }
+
+/* Keep Auto Test and Pick Bonus on a reachable second row on phones. */
+@media (max-width: 720px) {
+  .topbar {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .top-left { order: 1; }
+  .top-right { order: 2; margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+  .top-tools {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: stretch;
+  }
+  .top-tools .pill-btn,
+  .top-tools .pick-bonus,
+  .top-tools .pick-bonus-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    justify-content: center;
+  }
+  .pick-bonus { flex: 1 1 auto; }
+  .pick-bonus-btn { width: 100%; }
+  .pick-bonus-menu, .auto-spin-menu {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(320px, calc(100vw - 24px));
+    max-height: min(70svh, 420px);
+    overflow: auto;
+  }
+  .pick-bonus-menu { top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)); bottom: auto; }
+  .auto-spin-menu { top: auto; bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Let the page scroll to Spin, bets and Auto Spin, including the iPhone home indicator.
+   Do not shrink toppers, the upper video screen, or reel cell size. */
+main, #app, #views {
+  padding-bottom: max(44px, calc(24px + env(safe-area-inset-bottom, 0px)));
+}
+
+@media (min-width: 721px) {
+  header.topbar {
+    display: flex !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  header.topbar .top-left { order: 1; margin-right: 0; }
+  header.topbar .brand,
+  header.topbar .brand-mini { order: 2; margin-inline: auto; }
+  header.topbar .top-tools { order: 3; margin-left: auto; flex: 0 0 auto; }
+  header.topbar .top-right { order: 4; margin-left: 0; }
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 10px;
+}
+.controls .auto-spin { justify-content: stretch; }
+.controls .auto-spin-btn,
+.controls .auto-spin-stop {
+  height: 100%;
+  min-height: 42px;
+  padding: 6px 14px;
+}
+@media (max-width: 700px) {
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .controls .auto-spin { grid-column: 1 / -1; justify-content: center; }
+  .controls .auto-spin-btn,
+  .controls .auto-spin-stop { width: 100%; }
+}

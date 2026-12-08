@@ -1,0 +1,353 @@
+/* High Roller Floor lobby. Background art has no text; names live in HTML. */
+
+body[data-view="lobby"] #glitter,
+body[data-view="lobby"] .lattice { display: none; }
+body[data-view="lobby"] { background: #05060c; overflow-x: hidden; }
+body[data-view="lobby"] .topbar {
+  background: linear-gradient(180deg, rgba(5, 6, 12, .94), rgba(5, 6, 12, .7));
+}
+
+.jackpot-ticker {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto;
+  padding: 7px 18px;
+  width: min(1100px, calc(100% - 24px));
+  border: 1px solid rgba(233, 196, 106, .45);
+  border-radius: 999px;
+  background: rgba(8, 8, 16, .82);
+  box-shadow: 0 0 18px rgba(233, 196, 106, .18);
+  color: #e9c46a;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.jackpot-ticker .jp-num {
+  font-size: clamp(18px, 2.2vw, 26px);
+  letter-spacing: .06em;
+  color: #fff4c2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 8px auto 0;
+  aspect-ratio: 16 / 9;
+  min-height: 520px;
+  max-height: calc(100dvh - 150px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hall-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.vault-hotspot {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  width: 16%;
+  aspect-ratio: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  border-radius: 50%;
+}
+.vault-hotspot span {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translate(-50%, 100%);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  color: #fff1b8;
+  text-shadow: 0 2px 10px #000;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vault-hotspot:focus-visible,
+.vault-hotspot:hover {
+  box-shadow: 0 0 0 3px rgba(233, 196, 106, .7), 0 0 28px rgba(233, 196, 106, .45);
+}
+
+.hall-cabs { position: absolute; inset: 0; z-index: 3; }
+
+.hall-cab {
+  position: absolute;
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 15%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,.55));
+  transition: transform .2s ease, filter .2s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+.hall-cab-shell { pointer-events: none; }
+.hall-cab-marquee, .hall-cab-screen, .hall-cab-panel, .hall-cab-label, .hall-cab-go { pointer-events: auto; }
+.hall-cab .hall-cab-shell {
+  transform: var(--tilt, none);
+  transform-origin: 50% 100%;
+  transition: transform .2s ease;
+}
+.hall-cab:hover, .hall-cab:focus-visible {
+  z-index: 6;
+  filter: drop-shadow(0 22px 22px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(233,196,106,.35));
+}
+.hall-cab:hover .hall-cab-shell, .hall-cab:focus-visible .hall-cab-shell {
+  transform: var(--tilt, none) translateY(-8px) scale(1.05);
+}
+.hall-cab-shell {
+  width: 100%;
+  background: linear-gradient(90deg, #0b0c12, #1a1c28 12%, #0e1018 50%, #1a1c28 88%, #0b0c12);
+  border: 2px solid #c9a44a;
+  border-bottom-width: 6px;
+  border-radius: 10px 10px 8px 8px;
+  padding: 6px 6px 10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 230, 160, .25),
+    0 0 0 1px rgba(0,0,0,.4);
+}
+.hall-cab-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #05060c;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.5);
+}
+.hall-cab-screen img, .hall-cab-screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hall-cab-panel {
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5a4718, #e9c46a, #5a4718);
+}
+.hall-cab-marquee {
+  width: 100%;
+  text-align: center;
+  padding: 4px 4px 5px;
+  background: linear-gradient(180deg, rgba(12,10,6,.92), rgba(8,8,14,.88));
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 4px;
+}
+.hall-cab-name {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(12px, 1.2vw, 17px);
+  color: #fff1b8;
+  text-align: center;
+  text-shadow: 0 2px 10px #000, 0 0 8px #000;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.hall-cab-jp {
+  margin: 2px 0 0;
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: #e9c46a;
+  text-shadow: 0 1px 6px #000;
+}
+
+/* Desktop placements, tuned to the hall photograph. */
+.hall-cab[data-slot="sleeptoken"] {
+  left: 50%;
+  bottom: 7%;
+  width: 20%;
+  transform: translateX(-50%);
+  --tilt: none;
+  z-index: 5;
+}
+.hall-cab[data-slot="carebears"] {
+  left: 6%;
+  bottom: 14%;
+  width: 14%;
+  --tilt: perspective(600px) rotateY(16deg);
+  z-index: 4;
+}
+.hall-cab[data-slot="ghostbusters"] {
+  left: 13%;
+  bottom: 30%;
+  width: 12%;
+  --tilt: perspective(600px) rotateY(18deg);
+  z-index: 3;
+}
+.hall-cab[data-slot="dice"] {
+  left: 21%;
+  bottom: 43%;
+  width: 10%;
+  --tilt: perspective(600px) rotateY(20deg);
+  z-index: 2;
+}
+.hall-cab[data-slot="smurfs"] {
+  right: 6%;
+  bottom: 14%;
+  width: 14%;
+  --tilt: perspective(600px) rotateY(-16deg);
+  z-index: 4;
+}
+.hall-cab[data-slot="slots"] {
+  right: 13%;
+  bottom: 30%;
+  width: 12%;
+  --tilt: perspective(600px) rotateY(-18deg);
+  z-index: 3;
+}
+.hall-cab[data-slot="blackjack"] {
+  right: 20%;
+  bottom: 42%;
+  width: 10.5%;
+  --tilt: perspective(600px) rotateY(-20deg);
+  z-index: 2;
+}
+.hall-cab[data-slot="ritual"] {
+  right: 26%;
+  bottom: 52%;
+  width: 9%;
+  --tilt: perspective(600px) rotateY(-22deg);
+  z-index: 1;
+}
+.hall-cab[data-slot="christmas"] {
+  left: 26%;
+  bottom: 52%;
+  width: 9%;
+  --tilt: perspective(600px) rotateY(22deg);
+  z-index: 1;
+}
+.hall-cab[data-slot="christmas"] .hall-cab-name {
+  white-space: normal;
+  font-size: 12px;
+}
+
+.lobby-foot {
+  position: relative;
+  z-index: 5;
+  margin-top: 8px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.hall-cab-label { display: none; }
+.hall-cab .hall-cab-go { display: none; }
+
+/* Phone: hero + vertical cards, not tiny cabinets. */
+@media (max-width: 820px) {
+  .hall {
+    aspect-ratio: auto;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .hall-bg {
+    position: relative;
+    height: 210px;
+    width: 100%;
+    object-position: center 35%;
+  }
+  .vault-hotspot {
+    top: 36px;
+    width: 120px;
+    height: 120px;
+    aspect-ratio: auto;
+  }
+  .hall-cabs {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 14px 8px;
+    inset: auto;
+  }
+  .hall-cab,
+  .hall-cab[data-slot],
+  .hall-cab:hover, .hall-cab:focus-visible {
+    position: static;
+    width: 100%;
+    transform: none;
+    --tilt: none;
+    filter: none;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    background: rgba(8, 10, 20, .86);
+    border: 1px solid rgba(233, 196, 106, .35);
+    border-radius: 16px;
+    padding: 10px;
+    z-index: auto;
+    pointer-events: auto;
+  }
+  .hall-cab-shell { pointer-events: auto; }
+  .hall-cab-shell, .hall-cab:hover .hall-cab-shell, .hall-cab:focus-visible .hall-cab-shell {
+    width: 132px;
+    flex: 0 0 132px;
+    padding: 5px 5px 8px;
+    transform: none;
+  }
+  .hall-cab-marquee, .hall-cab-name, .hall-cab-jp { display: none; }
+  .hall-cab-label {
+    display: block;
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: #fff1b8;
+    text-align: left;
+    align-self: center;
+    flex: 1;
+    text-shadow: none;
+  }
+  .hall-cab .hall-cab-go {
+    display: inline-flex;
+    align-self: center;
+    margin-left: auto;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #1a1204;
+    background: linear-gradient(180deg, #fff4c2, #e9c46a 55%, #b9871f);
+    border-radius: 999px;
+    padding: 10px 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .hall-bg { height: 180px; }
+  .hall-cab-shell { width: 110px; flex-basis: 110px; }
+  .hall-cab-name { font-size: 17px; }
+}
+
+body[data-view="lobby"] #slots-tools { display: none; }

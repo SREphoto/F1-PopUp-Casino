@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Care Bears · Care-a-Lot Kingdom Dual-Screen Slots</title>
+  <meta name="description" content="Care Bears dual-screen 3x5 video slot: animated Care-a-Lot upper video stage, full-column expanding Stomach-Power bear wilds, and 4 in-cabinet bonus rounds. Play money only." />
+  <meta name="theme-color" content="#080d30" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pit Lane Casino" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../iphone-shell.css?v=1" />
+  <link rel="stylesheet" href="../vault.css?v=1" />
+  <link rel="stylesheet" href="carebears.css?v=6" />
+  <link rel="stylesheet" href="../machine-controls.css?v=6" />
+</head>
+<body>
+  <canvas id="stardust" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="top-left">
+      <a class="pill-btn" href="../index.html#lobby">‹ Lobby</a>
+    </div>
+    <a class="brand" href="#top" title="Care-a-Lot Slots">
+      <span class="brand-neon">Care-a-Lot Kingdom</span>
+    </a>
+    <div class="top-tools">
+      <button class="pill-btn auto-test-btn" id="auto-test-btn" type="button" aria-pressed="false" title="Automatically cycle through every bonus round">Auto Test</button>
+      <div class="pick-bonus" id="pick-bonus-slot"></div>
+    </div>
+    <div class="top-right">
+      <button class="pill-btn" id="top-pt-btn" type="button">Paytable</button>
+      <button class="vault-btn" id="vault-btn" type="button" aria-label="Open your vault" title="Your vault">
+        <span class="vault-btn-icon" aria-hidden="true"></span>
+        <span class="vault-btn-dot" hidden></span>
+      </button>
+      <div class="credits" id="credits" title="Fun credits (play money, no cash value)">
+        <span class="credits-gem" aria-hidden="true"></span>
+        <span class="credits-num" id="credits-num">5,000</span>
+        <span class="credits-lbl">credits</span>
+      </div>
+      <button class="icon-btn" id="mute-btn" type="button" aria-label="Sound on/off" title="Sound on/off">🔊</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/carebears.js?v=6"></script>
+</body>
+</html>

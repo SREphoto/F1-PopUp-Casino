@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Sleep Token · Ritual Dice (3D)</title>
+  <meta name="description" content="Sleep Token 3D gothic relic dice game rendered in Three.js featuring Ritual Bell, Lunar Moth, Eden Chalice, Winged Token, Blood Ruby, and Crimson Seal dice." />
+  <meta name="theme-color" content="#06040a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pit Lane Casino" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" href="../favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../iphone-shell.css?v=1" />
+  <link rel="stylesheet" href="../vault.css?v=1" />
+  <link rel="stylesheet" href="ritual-dice.css?v=2" />
+  <link rel="stylesheet" href="../machine-controls.css?v=6" />
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <canvas id="embers" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="top-left">
+      <a class="pill-btn" href="../index.html">‹ Lobby</a>
+      <a class="pill-btn" href="../sleeptoken/index.html">Slots</a>
+    </div>
+    <div class="brand">
+      <span class="brand-main">SLEEP TOKEN · RITUAL DICE</span>
+    </div>
+    <div class="top-right">
+      <button class="pill-btn" id="bonus-test-btn" type="button" title="Trigger The Offering Bonus Round">Bonus Test</button>
+      <button class="pill-btn" id="rules-btn" type="button">How to Play</button>
+      <button class="vault-btn" id="vault-btn" type="button" aria-label="Open your vault" title="Your vault">
+        <span class="vault-btn-icon" aria-hidden="true"></span>
+        <span class="vault-btn-dot" hidden></span>
+      </button>
+      <div class="credits" id="credits" title="Shared Casino Fun Credits (play money)">
+        <span class="credits-orb" aria-hidden="true"></span>
+        <span class="credits-num" id="credits-num">5,000</span>
+        <span class="credits-lbl">credits</span>
+      </div>
+      <button class="icon-btn" id="mute-btn" type="button" aria-label="Mute sounds" title="Sound on/off">🔊</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/ritual-dice.js?v=2"></script>
+</body>
+</html>

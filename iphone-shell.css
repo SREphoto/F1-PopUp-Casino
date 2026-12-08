@@ -1,0 +1,20 @@
+/* iPhone home-screen web app: no pinch/double-tap zoom, no bounce, safe areas. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+html, body {
+  overscroll-behavior: none;
+  overscroll-behavior-x: none;
+}
+input, select, textarea {
+  font-size: 16px !important;
+}
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+body.vault-open {
+  overflow: hidden;
+}

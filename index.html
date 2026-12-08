@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>F1 Pop-Up Casino · Las Vegas Grand Prix Paddock | Formula 1 Apex Legends</title>
+  <meta name="description" content="Free-to-play Formula 1 Las Vegas paddock casino side game inside Formula 1 Apex Legends: 60 FPS slots cabinets, 3-seat Blackjack Legends, and 3D F1 dice." />
+  <meta name="theme-color" content="#05060c" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://formula-1-apex.web.app/casino/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="F1 Pop-Up Casino · Las Vegas Grand Prix Paddock" />
+  <meta property="og:description" content="Play themed paddock casino bays including Pit Lane Slots, Blackjack Legends, and Grid Dice with free virtual credits." />
+  <meta property="og:url" content="https://formula-1-apex.web.app/casino/" />
+  <meta property="og:image" content="https://formula-1-apex.web.app/assets/icons/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "F1 Pop-Up Casino · Formula 1 Apex Legends",
+    "url": "https://formula-1-apex.web.app/casino/",
+    "image": "https://formula-1-apex.web.app/assets/icons/og-preview.jpg",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web Browser"
+  }
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pit Lane Casino" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="iphone-shell.css?v=1" />
+  <link rel="stylesheet" href="casino.css?v=38" />
+  <link rel="stylesheet" href="machine-controls.css?v=6" />
+  <link rel="stylesheet" href="lobby-hall.css?v=8" />
+  <link rel="stylesheet" href="vault.css?v=1" />
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <canvas id="glitter" aria-hidden="true"></canvas>
+  <div class="lattice" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="top-left">
+      <a class="back-btn" href="https://formula-1-apex.web.app/" target="_blank" rel="noopener noreferrer" title="Open Formula 1 Apex Legends"><span>‹</span> F1 Apex Legends</a>
+      <a class="pill-btn top-lobby" id="top-lobby-btn" href="#lobby" hidden>‹ Lobby</a>
+    </div>
+    <a class="brand" href="#lobby" title="Casino lobby">
+      <span class="brand-top">Formula Pit Lane</span>
+      <span class="brand-neon">Pop-Up Casino</span>
+    </a>
+    <div class="top-tools slots-tools" id="slots-tools">
+      <button class="pill-btn auto-test-btn" id="auto-test-btn" type="button" aria-pressed="false" title="Automatically cycle through every bonus round">Auto Test</button>
+      <div class="pick-bonus" id="slots-pick-bonus"></div>
+    </div>
+    <div class="top-right">
+      <button class="pill-btn top-help" id="top-help-btn" type="button" hidden>Rules</button>
+      <button class="vault-btn" id="vault-btn" type="button" aria-label="Open your vault" title="Your vault">
+        <span class="vault-btn-icon" aria-hidden="true"></span>
+        <span class="vault-btn-dot" hidden></span>
+      </button>
+      <div class="credits" id="credits" title="Fun credits (play money, no cash value)">
+        <span class="credits-chip" aria-hidden="true"></span>
+        <span class="credits-num" id="credits-num">5,000</span>
+        <span class="credits-lbl">credits</span>
+      </div>
+      <button class="icon-btn" id="mute-btn" type="button" aria-label="Mute sounds" title="Sound on/off">🔊</button>
+    </div>
+  </header>
+
+  <main id="views">
+    <section class="view" id="view-lobby" data-view="lobby">
+      <div class="jackpot-ticker" id="jackpot-ticker">
+        <span class="jp-label">Grand Jackpot</span>
+        <span class="jp-num" id="jackpot-num">8,754,321</span>
+      </div>
+
+      <div class="hall" id="hall">
+        <img class="hall-bg" src="assets/lobby/hall-bg.jpg" alt="" width="1280" height="720">
+        <button class="vault-hotspot" id="vault-hotspot" type="button" data-open-vault aria-label="Open your vault">
+          <span>Your Vault</span>
+        </button>
+        <div class="hall-cabs">
+          <a class="hall-cab" data-slot="carebears" href="carebears/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Care-a-Lot Slots</h2>
+              <p class="hall-cab-jp" data-jp="2418800">2,418,800</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/carebears/stage-loop-1.webp" alt="">
+                <video muted loop playsinline preload="metadata" poster="assets/carebears/stage-loop-1.webp" src="assets/carebears/stage-loop-1.mp4"></video>
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Care-a-Lot Slots</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="ghostbusters" href="ghostbusters/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Ghostbusters</h2>
+              <p class="hall-cab-jp" data-jp="1865400">1,865,400</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/ghostbusters/stage-firehouse.webp" alt="">
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Ghostbusters</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="christmas" href="christmas/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Christmas Extravaganza</h2>
+              <p class="hall-cab-jp" data-jp="2648800">2,648,800</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/christmas/stage-loop-1.webp" alt="">
+                <video muted loop playsinline preload="metadata" poster="assets/christmas/stage-loop-1.webp" src="assets/christmas/stage-loop-1.mp4"></video>
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Christmas Extravaganza</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="dice" href="#dice">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Grid Dice</h2>
+              <p class="hall-cab-jp" data-jp="912000">912,000</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/lobby/preview-dice.jpg" alt="">
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Grid Dice</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="sleeptoken" href="sleeptoken/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Sleep Token</h2>
+              <p class="hall-cab-jp" data-jp="3754321">3,754,321</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="sleeptoken/media/idle_poster.jpg" alt="">
+                <video muted loop playsinline preload="metadata" poster="sleeptoken/media/idle_poster.jpg" src="sleeptoken/media/idle_1.mp4"></video>
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Sleep Token</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="smurfs" href="smurfs/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Mushroom Hollow</h2>
+              <p class="hall-cab-jp" data-jp="1987600">1,987,600</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/smurfs/stage-loop-1.webp" alt="">
+                <video muted loop playsinline preload="metadata" poster="assets/smurfs/stage-loop-1.webp" src="assets/smurfs/stage-loop-1.mp4"></video>
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Mushroom Hollow</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="slots" href="#slots">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Pit Lane Slots</h2>
+              <p class="hall-cab-jp" data-jp="2210500">2,210,500</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/lobby/preview-f1.jpg" alt="">
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Pit Lane Slots</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="blackjack" href="#blackjack">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Blackjack Legends</h2>
+              <p class="hall-cab-jp" data-jp="1543200">1,543,200</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/lobby/preview-blackjack.jpg" alt="">
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Blackjack Legends</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+          <a class="hall-cab" data-slot="ritual" href="sleeptoken-dice/index.html">
+            <div class="hall-cab-shell">
+                            <div class="hall-cab-marquee">
+              <h2 class="hall-cab-name">Ritual Dice</h2>
+              <p class="hall-cab-jp" data-jp="876400">876,400</p>
+              </div>
+<div class="hall-cab-screen">
+                <img src="assets/sleeptoken/stage-reaper.webp" alt="">
+              </div>
+              <div class="hall-cab-panel"></div>
+            </div>
+            <h2 class="hall-cab-label">Ritual Dice</h2>
+            <span class="hall-cab-go">Play</span>
+          </a>
+        </div>
+      </div>
+
+      <footer class="lobby-foot">
+        <span>Play money only. Fun credits have no cash value and can't be bought or cashed out.</span>
+      </footer>
+    </section>
+
+    <section class="view" id="view-slots" data-view="slots" hidden></section>
+    <section class="view" id="view-blackjack" data-view="blackjack" hidden></section>
+    <section class="view" id="view-dice" data-view="dice" hidden></section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js?v=45"></script>
+</body>
+</html>
